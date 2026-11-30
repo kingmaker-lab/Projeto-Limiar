@@ -86,7 +86,7 @@ def trial(db, digest, fd, passes, joint, offsets, refs):
     return len(rows), kills, round((end-cutoff)*1e6)
 
 
-def main(folder):
+def main(folder, schedules=None):
     folder.mkdir(exist_ok=False)
     rng = random.Random(301127)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -106,11 +106,14 @@ def main(folder):
             events.writerow(['round','offset_s'])
             for rep in range(ROUNDS):
                 offsets = []
-                t = rng.expovariate(RATE)
-                while t < WINDOW:
-                    offsets.append(t)
-                    events.writerow([rep,t])
-                    t += rng.expovariate(RATE)
+                if schedules is None:
+                    t = rng.expovariate(RATE)
+                    while t < WINDOW:
+                        offsets.append(t)
+                        t += rng.expovariate(RATE)
+                else:
+                    offsets = schedules[rep]
+                events.writerows((rep,t) for t in offsets)
                 levels = list(PASSES)
                 rng.shuffle(levels)
                 for passes in levels:
