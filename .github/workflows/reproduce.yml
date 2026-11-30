@@ -19,3 +19,4 @@ jobs:
           if test -s "$RUNNER_TEMP/ignored"; then cat "$RUNNER_TEMP/ignored"; exit 1; fi
           python3 research/check_artifacts.py
       - run: make reproduce-all
+      - run: make reproduce-prometheus-paired

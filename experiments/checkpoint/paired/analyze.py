@@ -48,8 +48,9 @@ def summarize(rows):
     for (cal,io,size),group in sorted(grouped.items()):
         if len(group)!=15:
             raise ValueError('incomplete cell')
-        gains, fg, redo, skip, rates, throttles = [], [], [], [], [], []
+        gains, fg, redo, skip, rates = [], [], [], [], []
         fixed_phi, adapt_phi, async_cost = [], [], []
+        order_gain = defaultdict(list)
         for r in group:
             arms = {a['policy']:a for a in r['runs']}
             fixed, adapt = (arms[k] for k in POLICIES)
@@ -62,6 +63,7 @@ def summarize(rows):
             fixed_phi.append(48e9/fixed['wall_ns'])
             adapt_phi.append(48e9/adapt['wall_ns'])
             gains.append(100*(fixed['wall_ns']/adapt['wall_ns']-1))
+            order_gain[r['runs'][0]['policy']].append(gains[-1])
             fg.append((fixed['fg_ns']-adapt['fg_ns'])/1e6)
             redo.append(fixed['computed']-adapt['computed'])
             skip.append(adapt['guard_skips'])
@@ -69,14 +71,46 @@ def summarize(rows):
             if costs:
                 async_cost.append(median(costs))
         lo,hi=ci(gains,301130+cal*10**7+io*10**6+size)
+        wins=sum(g>0 for g in gains)
+        nonzero=sum(g!=0 for g in gains)
+        sign_p=min(1,2*sum(math.comb(nonzero,j) for j in range(min(wins,nonzero-wins)+1))/2**nonzero)
         cells.append(dict(calendar=cal,io=io,kib=size//1024,n=15,
                           fixed_blocks_s=median(fixed_phi),adaptive_blocks_s=median(adapt_phi),
-                          gain_pct=median(gains),ci_low=lo,ci_high=hi,wins=sum(g>0 for g in gains),
+                          gain_pct=median(gains),ci_low=lo,ci_high=hi,wins=wins,sign_p=sign_p,
+                          gain_fixed_first=median(order_gain[POLICIES[0]]),
+                          gain_adaptive_first=median(order_gain[POLICIES[1]]),
                           fg_saved_ms=median(fg),blocks_saved=median(redo),guard_skips=sum(skip),
                           bg_ms_block=median(async_cost) if async_cost else None,
                           runs_with_async_commit=len(async_cost),
                           background_MB_s=median(rates) if rates else 0))
+    # Familywise sensitivity check on direction; ties are excluded from the sign test.
+    previous=0
+    for rank,c in enumerate(sorted(cells,key=lambda c:c['sign_p'])):
+        previous=max(previous,min(1,(len(cells)-rank)*c['sign_p']))
+        c['sign_p_holm']=previous
     return cells
+
+
+def diagnostics(rows):
+    runs = [arm for row in rows for arm in row['runs']]
+    def spread(values):
+        values = sorted(values)
+        return {"min":values[0],"median":median(values),"max":values[-1]} if values else None
+    thermal = sorted({k for arm in runs for k in arm['env_start']['thermal_mC']})
+    return {
+        "pairs":len(rows), "executions":len(runs),
+        "validated_blocks":sum(a['validated'] for a in runs),
+        "kills":sum(len(a['lost']) for a in runs),
+        "guard_skips":sum(a['guard_skips'] for a in runs),
+        "fixed_first_pairs":sum(r['runs'][0]['policy']==POLICIES[0] for r in rows),
+        "start_thermal_mC":{k:spread(a['env_start']['thermal_mC'][k] for a in runs
+                                    if k in a['env_start']['thermal_mC']) for k in thermal},
+        "start_memory_kib":{k:spread(a['env_start']['memory_kib'][k] for a in runs)
+                            for k in ('Dirty','Writeback','MemAvailable','SwapFree')},
+        "io1_observed_MB_s":spread(a['io_bytes']*1000/a['io_window_ns'] for a in runs if a['io_bytes']),
+        "wall_seconds":spread(a['wall_ns']/1e9 for a in runs),
+        "deadline_misses":sum(a['wall_ns']>5_000_000_000 for a in runs)
+    }
 
 
 def crossings(cells):
@@ -87,9 +121,15 @@ def crossings(cells):
             if a['gain_pct']*b['gain_pct']>0:
                 continue
             supported=(a['ci_low']>0 and b['ci_high']<0) or (a['ci_high']<0 and b['ci_low']>0)
+            dy=b['gain_pct']-a['gain_pct']
+            fraction=-a['gain_pct']/dy if dy else None
+            x0,x1=a['bg_ms_block'],b['bg_ms_block']
+            root_cost=(x0+fraction*(x1-x0) if None not in (x0,x1,fraction) else None)
+            root_kib=(a['kib']+fraction*(b['kib']-a['kib']) if fraction is not None else None)
             results.append(dict(calendar=cal,io=io,lower_kib=a['kib'],upper_kib=b['kib'],
                                 a_ms_block=a['bg_ms_block'],b_ms_block=b['bg_ms_block'],
-                                opposite_intervals=supported))
+                                opposite_intervals=supported,
+                                secant_ms_block=root_cost,secant_kib=root_kib))
     return results
 
 
@@ -144,7 +184,9 @@ def main():
         data=raw.read_bytes()
     else:
         data=gzip.decompress((args.directory/'pairs.jsonl.gz').read_bytes())
-    cells=summarize([json.loads(line) for line in data.splitlines()])
+    rows=[json.loads(line) for line in data.splitlines()]
+    cells=summarize(rows)
+    (args.directory/'diagnostics.json').write_text(json.dumps(diagnostics(rows),indent=2)+'\n')
     with (args.directory/'cells.csv').open('w',newline='') as f:
         writer=csv.DictWriter(f,fieldnames=cells[0],lineterminator='\n')
         writer.writeheader()

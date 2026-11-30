@@ -21,3 +21,6 @@ node_modules/
 # Intermediários da campanha pareada, publicados somente os resultados.
 experiments/checkpoint/paired/*/.run-lock
 experiments/checkpoint/paired/*/tmp*/
+experiments/checkpoint/paired/n4020/pairs.jsonl
+experiments/checkpoint/paired/n4020/environment.json
+experiments/checkpoint/paired/n4020/host.json

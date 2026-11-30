@@ -31,3 +31,11 @@ python3 experiments/checkpoint/paired/analyze.py experiment-output
 ```
 
 A retomada lê pares completos de pairs.jsonl, verifica a identidade do coletor e do executável-fonte e recusa duas campanhas concorrentes no mesmo diretório. Arquivos temporários, cache e auxiliares pertencem a cada execução. O analisador também lê pairs.jsonl.gz quando o arquivo descompactado está ausente.
+
+### Por que o equilíbrio depende do calendário
+
+Com trabalho útil comum W, escreva cada tempo como W + R + F + J + U. R é o retrabalho, F é bloqueio de checkpoint no caminho crítico, J cobre reinícios e leitura de recuperação e U agrega interferência e custos restantes. O ganho em segundos é a diferença fixo menos adaptativo dessas quatro parcelas. Quando F já mede a diferença do bloqueio entre braços, adicionar novamente o custo total dos checkpoints fixos conta a mesma economia duas vezes.
+
+Sob a hipótese adicional de interferência linear, escreva T_adapt − T_fixo = −B + α × (M × c0 + L × c), com L igual à soma de blocos nos deltas, M o número de commits sobrepostos e B a vantagem líquida antes da interferência. Então c* = (B/α − M × c0)/L para α > 0 e L > 0. Essa expressão pressupõe B, α, M e L constantes perto do cruzamento. Um escritor ainda em voo na falha pode mudar tanto L quanto R. A fronteira observada na grade testa o efeito líquido sem precisar impor esses pressupostos.
+
+O relatório também informa os ganhos nas duas ordens e o teste de sinais bilateral com correção de Holm para as 32 células. Os cruzamentos entre medianas de tamanhos adjacentes incluem uma interpolação linear local entre os dois pontos. Essa interpolação descreve os dados coletados. A grade não contém observações nos valores intermediários.
