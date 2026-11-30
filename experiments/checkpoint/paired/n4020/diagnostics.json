@@ -1,0 +1,83 @@
+{
+  "pairs": 480,
+  "executions": 960,
+  "validated_blocks": 46080,
+  "kills": 1440,
+  "guard_skips": 0,
+  "fixed_first_pairs": 240,
+  "start_thermal_mC": {
+    "thermal_zone0": {
+      "min": 47000,
+      "median": 59000.0,
+      "max": 61000
+    },
+    "thermal_zone1": {
+      "min": 50,
+      "median": 50.0,
+      "max": 50
+    },
+    "thermal_zone2": {
+      "min": 47050,
+      "median": 59050.0,
+      "max": 61050
+    },
+    "thermal_zone3": {
+      "min": 41050,
+      "median": 44050.0,
+      "max": 44050
+    },
+    "thermal_zone4": {
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20000
+    },
+    "thermal_zone5": {
+      "min": 55000,
+      "median": 86000.0,
+      "max": 94000
+    },
+    "thermal_zone6": {
+      "min": 36000,
+      "median": 40000.0,
+      "max": 45000
+    },
+    "thermal_zone7": {
+      "min": 58000,
+      "median": 86000.0,
+      "max": 94000
+    }
+  },
+  "start_memory_kib": {
+    "Dirty": {
+      "min": 216,
+      "median": 1394.0,
+      "max": 28496
+    },
+    "Writeback": {
+      "min": 0,
+      "median": 0.0,
+      "max": 7708
+    },
+    "MemAvailable": {
+      "min": 330580,
+      "median": 545034.0,
+      "max": 837124
+    },
+    "SwapFree": {
+      "min": 6175824,
+      "median": 7328176.0,
+      "max": 7741116
+    }
+  },
+  "io1_observed_MB_s": {
+    "min": 0.7118224355386388,
+    "median": 12.147435641281593,
+    "max": 14.515744755230243
+  },
+  "wall_seconds": {
+    "min": 0.032418667,
+    "median": 0.2256799005,
+    "max": 7.636218648
+  },
+  "deadline_misses": 3
+}

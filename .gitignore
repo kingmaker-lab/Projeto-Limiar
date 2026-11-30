@@ -6,4 +6,21 @@ __pycache__/
 *.sqlite-shm
 *.key
 
+models/build/
+c-backup/cerberus-backup
 cerberus/phase-ii/models/build/
+.build/
+build/
+target/
+node_modules/
+*.o
+*.so
+*.class
+*.exe
+
+# Intermediários da campanha pareada, publicados somente os resultados.
+experiments/checkpoint/paired/*/.run-lock
+experiments/checkpoint/paired/*/tmp*/
+experiments/checkpoint/paired/n4020/pairs.jsonl
+experiments/checkpoint/paired/n4020/environment.json
+experiments/checkpoint/paired/n4020/host.json
