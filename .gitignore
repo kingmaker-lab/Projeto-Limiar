@@ -17,3 +17,7 @@ node_modules/
 *.so
 *.class
 *.exe
+
+# Intermediários da campanha pareada, publicados somente os resultados.
+experiments/checkpoint/paired/*/.run-lock
+experiments/checkpoint/paired/*/tmp*/
