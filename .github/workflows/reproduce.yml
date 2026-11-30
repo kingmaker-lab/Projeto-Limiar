@@ -1,0 +1,21 @@
+name: Reproduzir experimentos integrados
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: sapw/go.mod
+          cache: false
+      - name: Verificar arquivos rastreados
+        run: |
+          set -eu
+          git ls-files -ci --exclude-standard > "$RUNNER_TEMP/ignored"
+          if test -s "$RUNNER_TEMP/ignored"; then cat "$RUNNER_TEMP/ignored"; exit 1; fi
+          python3 research/check_artifacts.py
+      - run: make reproduce-all
