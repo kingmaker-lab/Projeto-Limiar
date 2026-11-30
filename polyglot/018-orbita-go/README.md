@@ -1,6 +1,6 @@
 # Órbita
 
-Organiza dependências em ondas de tarefas executáveis em paralelo, com ordenação alfabética em cada onda. Reporta as tarefas bloqueadas se houver um ciclo.
+Organiza dependências em ondas de tarefas executáveis em paralelo, com ordenação alfabética em cada onda. Reporta um caminho fechado que identifica as arestas de um ciclo.
 
 ## Executar
 

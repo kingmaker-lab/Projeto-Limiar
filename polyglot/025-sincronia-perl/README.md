@@ -19,3 +19,5 @@ perl test.pl
 ```
 
 Licença [MIT](../LICENSE).
+
+A leitura aceita ponto ou vírgula separando milissegundos, CRLF e linhas vazias extras entre blocos. A saída usa vírgula e LF. Passe `--resequence` antes do deslocamento para numerar os blocos a partir de 1.

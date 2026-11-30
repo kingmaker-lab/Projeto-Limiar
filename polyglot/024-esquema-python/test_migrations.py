@@ -30,3 +30,10 @@ class MigrationTest(unittest.TestCase):
             with self.assertRaises(sqlite3.Error):
                 apply(self.connection, self.directory)
             self.assertEqual(self.connection.execute("SELECT name FROM sqlite_master").fetchall(), [])
+
+    def test_out_of_order_catalog_is_atomic(self):
+        (self.directory / "0003_gap.sql").write_text("SELECT 1;\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "expected migration 0002"):
+            apply(self.connection, self.directory)
+        self.assertIsNone(self.connection.execute(
+            "SELECT name FROM sqlite_master WHERE name = 'item'").fetchone())

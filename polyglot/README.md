@@ -42,3 +42,15 @@ O [roteiro de auditoria climática](experiments/climate-audit/) conecta Gaia, He
 | [023 · Inventário](023-inventario-bash/) | Bash | Manifesto SHA-256 reprodutível de diretórios |
 | [024 · Esquema](024-esquema-python/) | Python | Migrações SQLite atômicas com controle de histórico |
 | [025 · Sincronia](025-sincronia-perl/) | Perl | Correção de deslocamento e deriva em SRT |
+
+## Navegação por domínio
+
+| Domínio | Ferramentas |
+| --- | --- |
+| Grafos, simulação e escalonamento | Titan, Athena, Chronos, Kairos, Órbita, Viaduto |
+| Dados, observabilidade e regras | Pulse, Gaia, Midas, Balança, Vigia, Comporta, Logos |
+| Arquivos, mídia e integridade | Aegis, Prisma, Inventário, Sincronia |
+| Estado e mensageria | Hermes, Hydra, Vulcan, Imperium, Esquema |
+| Arquitetura e fundamentos | Nexum, Hephaestus, Daedalus |
+
+Consulte o [contrato CLI](CONTRATO-CLI.md) e a [metodologia dos benchmarks](benchmarks/README.md). O CI registra as versões instaladas dos pacotes Debian. Os pacotes disponíveis na distribuição podem receber atualizações entre execuções.

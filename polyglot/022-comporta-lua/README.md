@@ -19,3 +19,5 @@ lua5.4 test.lua
 ```
 
 Licença [MIT](../LICENSE).
+
+Cada chave começa com o balde cheio. O relógio precisa ser monotônico por chave, e chaves distintas podem avançar independentemente. Uma recusa atualiza o relógio e a recarga do balde, preservando os créditos disponíveis. A espera é arredondada para cima em milissegundos.

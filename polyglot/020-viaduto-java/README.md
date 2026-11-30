@@ -12,7 +12,7 @@ javac -d .build Network.java Main.java
 java -cp .build Main A B < example.txt
 ```
 
-Cada linha contém origem, destino e custo. O exemplo prefere A → C → B com custo 5. Destino inalcançável tem código de saída 1, e entrada inválida tem código 2.
+Cada linha contém origem, destino e custo. O exemplo prefere A → C → B com custo 5. Destino inalcançável tem código de saída 2, e entrada inválida tem código 1. Pesos negativos são rejeitados.
 
 ## Testar
 

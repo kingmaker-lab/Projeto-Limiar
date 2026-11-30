@@ -1,6 +1,14 @@
 require 'csv'
 
 module Ledger
+  class Imbalance < ArgumentError
+    attr_reader :transactions
+
+    def initialize(transactions)
+      @transactions = transactions
+      super("unbalanced transactions: #{transactions.join(', ')}")
+    end
+  end
   HEADER = %w[transaction account debit_cents credit_cents].freeze
   ID = /\A[a-zA-Z0-9_-]{1,48}\z/
 
@@ -27,7 +35,7 @@ module Ledger
     raise ArgumentError, "empty ledger" if transactions.empty?
 
     invalid = transactions.select { |_id, (net, count)| !net.zero? || count < 2 }.keys.sort
-    raise ArgumentError, "unbalanced transactions: #{invalid.join(', ')}" unless invalid.empty?
+    raise Imbalance.new(invalid) unless invalid.empty?
 
     {transactions: transactions.size, balances_cents: balances.sort.to_h}
   end

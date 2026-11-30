@@ -2,7 +2,7 @@ use strict;
 use warnings;
 use FindBin;
 use lib $FindBin::Bin;
-use Test::More tests => 4;
+use Test::More tests => 5;
 use Timeline qw(retime);
 
 sub transform {
@@ -21,3 +21,5 @@ eval { transform("1\n00:00:01,000 --> 00:00:01,001\nx\n", 0, 1, 100) };
 like($@, qr/collapsed/);
 eval { transform("1\n00:00:01,000 --> 00:00:02,000\n", 0, 1, 1) };
 like($@, qr/subtitle text/);
+is(transform("5\n00:00:01.000 --> 00:00:02.000\nA\n\n\n7\n00:00:03,000 --> 00:00:04,000\nB\n", 0, 1, 1, 1),
+    "1\n00:00:01,000 --> 00:00:02,000\nA\n\n2\n00:00:03,000 --> 00:00:04,000\nB\n");

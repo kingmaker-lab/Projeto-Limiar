@@ -23,3 +23,41 @@ func TestInvalidGraph(t *testing.T) {
 		}
 	}
 }
+
+func TestCycleExcludesBlockedDependents(t *testing.T) {
+	_, err := Plan(map[string][]string{"blocked": {"z"}, "z": {"a"}, "a": {"z"}})
+	cycle, ok := err.(*CycleError)
+	if !ok || strings.Join(cycle.Path, ",") != "a,z,a" {
+		t.Fatalf("unexpected cycle: %v", err)
+	}
+}
+
+func TestDependenciesAppearInEarlierWaves(t *testing.T) {
+	graph := map[string][]string{
+		"read": {}, "lint": {"read"}, "compile": {"read"},
+		"bundle": {"compile", "lint"}, "publish": {"bundle"},
+	}
+	waves, err := Plan(graph)
+	if err != nil {
+		t.Fatal(err)
+	}
+	positions := map[string]int{}
+	for index, wave := range waves {
+		for _, task := range wave {
+			if _, duplicate := positions[task]; duplicate {
+				t.Fatalf("duplicate task: %s", task)
+			}
+			positions[task] = index
+		}
+	}
+	if len(positions) != len(graph) {
+		t.Fatal(waves)
+	}
+	for task, dependencies := range graph {
+		for _, dependency := range dependencies {
+			if positions[task] <= positions[dependency] {
+				t.Fatalf("%s appears before or with %s", task, dependency)
+			}
+		}
+	}
+}

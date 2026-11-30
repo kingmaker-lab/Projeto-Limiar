@@ -26,6 +26,10 @@ int main() {
     assert(plan.value == 12);
     assert((plan.jobs == std::vector<std::string>{"first","second"}));
     assert(optimize({}).value == 0);
+    assert(optimize({{"zero",0,2,0},{"a",0,2,1000000000},{"b",0,2,1000000000},
+                     {"c",2,4,1000000000},{"d",4,6,1000000000}}).value == 3000000000LL);
+    try { optimize({{"negative",0,1,-1}}); assert(false); }
+    catch (const std::invalid_argument&) {}
     std::mt19937 generator(42);
     for (int trial = 0; trial < 64; ++trial) {
         std::vector<Job> jobs;

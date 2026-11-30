@@ -3,16 +3,19 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 )
 
+type ioFailure struct{ error }
+
 func run(input io.Reader, output io.Writer) error {
 	const limit = 4 << 20
 	data, err := io.ReadAll(io.LimitReader(input, limit+1))
 	if err != nil {
-		return err
+		return ioFailure{err}
 	}
 	if len(data) > limit {
 		return fmt.Errorf("input exceeds 4 MiB")
@@ -25,7 +28,10 @@ func run(input io.Reader, output io.Writer) error {
 	if err != nil {
 		return err
 	}
-	return json.NewEncoder(output).Encode(waves)
+	if err := json.NewEncoder(output).Encode(waves); err != nil {
+		return ioFailure{err}
+	}
+	return nil
 }
 
 func decodeGraph(data []byte) (map[string][]string, error) {
@@ -59,8 +65,43 @@ func decodeGraph(data []byte) (map[string][]string, error) {
 }
 
 func main() {
+	jsonErrors := false
+	if len(os.Args) > 1 {
+		if len(os.Args) != 2 {
+			fmt.Fprintln(os.Stderr, "usage: orbita [--json]")
+			os.Exit(1)
+		}
+		switch os.Args[1] {
+		case "--help":
+			fmt.Println("usage: orbita [--json] < graph.json")
+			return
+		case "--version":
+			fmt.Println("orbita 1.1.0")
+			return
+		case "--json":
+			jsonErrors = true
+		default:
+			fmt.Fprintln(os.Stderr, "usage: orbita [--json]")
+			os.Exit(1)
+		}
+	}
 	if err := run(os.Stdin, os.Stdout); err != nil {
+		var cycle *CycleError
+		var failure ioFailure
+		if errors.As(err, &cycle) {
+			if jsonErrors {
+				if writeErr := json.NewEncoder(os.Stdout).Encode(cycle); writeErr != nil {
+					fmt.Fprintln(os.Stderr, writeErr)
+					os.Exit(3)
+				}
+			}
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
 		fmt.Fprintln(os.Stderr, err)
-		os.Exit(2)
+		if errors.As(err, &failure) {
+			os.Exit(3)
+		}
+		os.Exit(1)
 	}
 }

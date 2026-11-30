@@ -19,3 +19,5 @@ node test.mjs
 ```
 
 Licença [MIT](../LICENSE).
+
+O percentil usa *nearest rank*. Acumula-se a contagem das faixas até atingir `ceil(0.95 × n)` e devolve-se o limite superior da faixa correspondente. A leitura limita cada linha a 4.096 caracteres UTF-16 antes de acumular o próximo fragmento do stream. Use um nome de arquivo como argumento ou `-` para stdin.

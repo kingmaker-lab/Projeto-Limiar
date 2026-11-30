@@ -6,7 +6,7 @@ our @EXPORT_OK = qw(retime);
 
 sub milliseconds {
     my ($value) = @_;
-    $value =~ /\A([0-9]{2}):([0-5][0-9]):([0-5][0-9]),([0-9]{3})\z/
+    $value =~ /\A([0-9]{2}):([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})\z/
         or die "invalid timestamp\n";
     return (($1 * 60 + $2) * 60 + $3) * 1000 + $4;
 }
@@ -19,7 +19,7 @@ sub render_time {
 }
 
 sub retime {
-    my ($input, $output, $offset, $numerator, $denominator) = @_;
+    my ($input, $output, $offset, $numerator, $denominator, $resequence) = @_;
     die "offset must be integer milliseconds\n"
         unless defined $offset && $offset =~ /\A[+-]?[0-9]{1,9}\z/;
     for my $part ($numerator, $denominator) {
@@ -27,6 +27,7 @@ sub retime {
             unless defined $part && $part =~ /\A[0-9]{1,6}\z/ && $part > 0 && $part <= 100000;
     }
     my $previous = 0;
+    my $sequence = 0;
     my $started = 0;
     my $needs_body = 0;
     while (my $line = <$input>) {
@@ -47,6 +48,7 @@ sub retime {
             $from = int(($from * $numerator + int($denominator / 2)) / $denominator) + $offset;
             $to = int(($to * $numerator + int($denominator / 2)) / $denominator) + $offset;
             die "scaled interval collapsed\n" unless $to > $from;
+            $line = ++$sequence if $resequence;
             print {$output} "$line\n", render_time($from), " --> ", render_time($to), "\n"
                 or die "cannot write output\n";
             $started = $needs_body = 1;

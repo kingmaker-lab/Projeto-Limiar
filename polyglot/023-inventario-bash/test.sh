@@ -20,3 +20,11 @@ printf x >> "$work/b/$name"
 bash inventory.sh "$work/b" > "$work/second"
 if cmp -s "$work/first" "$work/second"; then exit 1; fi
 if bash inventory.sh "$work/missing" 2>/dev/null; then exit 1; fi
+
+if [[ "$(id -u)" != 0 ]]; then
+    chmod 000 "$work/a/$name"
+    if bash inventory.sh "$work/a" > "$work/denied" 2>/dev/null; then
+        exit 1
+    fi
+    chmod 600 "$work/a/$name"
+fi

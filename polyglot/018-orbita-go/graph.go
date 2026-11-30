@@ -8,6 +8,49 @@ import (
 
 var identifier = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
+type CycleError struct {
+	Path []string `json:"cycle"`
+}
+
+func (e *CycleError) Error() string {
+	return fmt.Sprintf("cycle detected: %v", e.Path)
+}
+
+func findCycle(graph map[string][]string, blocked []string) *CycleError {
+	visited := map[string]bool{}
+	active := map[string]int{}
+	var path []string
+	var visit func(string) *CycleError
+	visit = func(task string) *CycleError {
+		if index, ok := active[task]; ok {
+			cycle := append(slices.Clone(path[index:]), task)
+			return &CycleError{Path: cycle}
+		}
+		if visited[task] {
+			return nil
+		}
+		visited[task] = true
+		active[task] = len(path)
+		path = append(path, task)
+		dependencies := slices.Clone(graph[task])
+		slices.Sort(dependencies)
+		for _, dependency := range dependencies {
+			if cycle := visit(dependency); cycle != nil {
+				return cycle
+			}
+		}
+		path = path[:len(path)-1]
+		delete(active, task)
+		return nil
+	}
+	for _, task := range blocked {
+		if cycle := visit(task); cycle != nil {
+			return cycle
+		}
+	}
+	return nil
+}
+
 func Plan(graph map[string][]string) ([][]string, error) {
 	if len(graph) == 0 || len(graph) > 10000 {
 		return nil, fmt.Errorf("expected 1 to 10000 tasks")
@@ -62,7 +105,7 @@ func Plan(graph map[string][]string) ([][]string, error) {
 			}
 		}
 		slices.Sort(blocked)
-		return nil, fmt.Errorf("cycle detected; blocked tasks: %v", blocked)
+		return nil, findCycle(graph, blocked)
 	}
 	return waves, nil
 }

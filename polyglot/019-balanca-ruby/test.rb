@@ -14,3 +14,6 @@ raise report.inspect unless report == {transactions: 2, balances_cents: {'cash'=
   rescue ArgumentError
   end
 end
+
+large = run("t,cash,999999999999,0\nt,sales,0,999999999999\nu,cash,1,0\nu,sales,0,1\n")
+raise 'lost exact cents' unless large[:balances_cents] == {'cash'=>1_000_000_000_000,'sales'=>-1_000_000_000_000}

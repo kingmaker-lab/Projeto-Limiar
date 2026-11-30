@@ -140,6 +140,7 @@ jobs:
       - run: |
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates git ${{ matrix.packages }}
+          dpkg-query -W ${{ matrix.packages }}
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -147,6 +148,28 @@ jobs:
         run: |
           mkdir -p .build
           ${{ matrix.command }}
+  benchmarks:
+    name: Contratos CLI e benchmarks
+    runs-on: ubuntu-latest
+    container: debian:13-slim
+    timeout-minutes: 15
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git gcc g++ golang-go openjdk-21-jdk-headless nodejs ruby ruby-csv perl jq time
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: |
+          bash polyglot/test-cli.sh
+          bash polyglot/benchmarks/run.sh > polyglot-benchmarks.json
+          bash polyglot/benchmarks/compare.sh polyglot-benchmarks.json polyglot-benchmarks.json | jq -e 'all(.[]; .review == false)'
+          jq '.results[0].rss_kib += (.results[0].rss_kib + 2048)' polyglot-benchmarks.json > regression.json
+          bash polyglot/benchmarks/compare.sh polyglot-benchmarks.json regression.json | jq -e 'map(select(.review)) | length == 1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: polyglot-benchmarks
+          path: polyglot-benchmarks.json
   climate-audit:
     name: Integração Gaia · Hermes · Aegis
     runs-on: ubuntu-latest
