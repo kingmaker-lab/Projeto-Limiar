@@ -20,3 +20,4 @@ jobs:
           python3 research/check_artifacts.py
       - run: make reproduce-all
       - run: make reproduce-prometheus-paired
+      - run: make reproduce-prometheus-factorial

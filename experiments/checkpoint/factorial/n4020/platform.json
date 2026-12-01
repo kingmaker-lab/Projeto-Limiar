@@ -1,0 +1,9 @@
+{
+  "kernel": "6.12.118+deb13-amd64",
+  "model": "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz",
+  "mount": "/dev/nvme0n1p2",
+  "filesystem": "ext4",
+  "package_sensor": "thermal_zone7",
+  "cooldown_s": 1.5,
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0"
+}
