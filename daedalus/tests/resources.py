@@ -1,9 +1,11 @@
-"""Measure Linux process CPU and resident memory with one local Java/Node pair."""
+"""Measure Linux process resources with one Java core and local Node agents."""
 import argparse
+from contextlib import ExitStack, closing
 import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import tempfile
 import time
 
@@ -25,13 +27,13 @@ def resident_kib(pid):
 def observe(pids, seconds):
     frequency = os.sysconf("SC_CLK_TCK")
     start = time.monotonic()
-    initial = {name: cpu_ticks(pid) for name, pid in pids.items()}
-    peak = {name: resident_kib(pid) for name, pid in pids.items()}
+    initial = {name: sum(map(cpu_ticks, group)) for name, group in pids.items()}
+    peak = {name: sum(map(resident_kib, group)) for name, group in pids.items()}
     for tick in range(1, seconds + 1):
         time.sleep(max(0, start + tick - time.monotonic()))
-        for name, pid in pids.items():
-            peak[name] = max(peak[name], resident_kib(pid))
-    final = {name: cpu_ticks(pid) for name, pid in pids.items()}
+        for name, group in pids.items():
+            peak[name] = max(peak[name], sum(map(resident_kib, group)))
+    final = {name: sum(map(cpu_ticks, group)) for name, group in pids.items()}
     elapsed = time.monotonic() - start
     return {
         name: {
@@ -71,7 +73,7 @@ def run(directory, interval, seconds):
             wait_for(received_samples)
             time.sleep(5)
             before = received_samples()
-            measured = observe({"java": server.pid, "node": agent.pid}, seconds)
+            measured = observe({"java": [server.pid], "node": [agent.pid]}, seconds)
             samples = received_samples() - before
             if interval == 300_000:
                 assert samples == 0
@@ -85,10 +87,84 @@ def run(directory, interval, seconds):
             }), flush=True)
 
 
+def sample_times(db):
+    with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as conn:
+        rows = conn.execute("SELECT agent_id, received_at FROM samples ORDER BY agent_id, received_at")
+        times = {}
+        for agent, at in rows:
+            times.setdefault(agent, []).append(at)
+        return times
+
+
+def run_fleet(directory, count, seconds):
+    tokens = {f"load-{index:02}": secrets.token_urlsafe(32) for index in range(count)}
+    log = directory / "server.log"
+    db = directory / "genesis.sqlite"
+    env = {
+        **os.environ,
+        "DAEDALUS_PORT": "0",
+        "DAEDALUS_OFFLINE_SECONDS": "5",
+        "DAEDALUS_DB": str(db),
+        "DAEDALUS_AGENT_TOKENS": json.dumps(tokens),
+    }
+    java = ["java", "-jar", str(ROOT / "target/daedalus-0.1.2.jar")]
+    node = ["node", str(ROOT / "agent/agent.mjs")]
+    with process(java, env, log) as server, ExitStack() as children:
+        base = wait_for(lambda: origin_from(log))
+        agents = []
+        for agent, token in tokens.items():
+            agent_env = {
+                **os.environ,
+                "DAEDALUS_URL": base,
+                "DAEDALUS_AGENT_ID": agent,
+                "DAEDALUS_AGENT_TOKEN": token,
+                "DAEDALUS_DISK_PATH": str(ROOT),
+                "DAEDALUS_INTERVAL_MS": "2000",
+            }
+            agents.append(children.enter_context(process(node, agent_env, directory / (agent + ".log"))))
+
+        def all_healthy():
+            snapshot = json.loads(request(base, AGENTS)[1])
+            return len(snapshot) == count and all(
+                row["status"] == "online" and None not in row["sample"].values()
+                for row in snapshot
+            )
+
+        wait_for(all_healthy, timeout=30)
+        time.sleep(5)
+        before = sample_times(db)
+        measured = observe({"java": [server.pid], "node": [agent.pid for agent in agents]}, seconds)
+        after = sample_times(db)
+        assert all_healthy()
+        counts = [len(after[agent]) - len(before[agent]) for agent in tokens]
+        assert min(counts) > 0
+        max_gap = max(
+            current - previous
+            for agent in tokens
+            for previous, current in zip(after[agent][len(before[agent]) - 1:], after[agent][len(before[agent]):])
+        )
+        print(json.dumps({
+            "agents": count,
+            "seconds": seconds,
+            "heartbeat_interval_ms": 2000,
+            "additional_samples": sum(counts),
+            "min_samples_per_agent": min(counts),
+            "max_samples_per_agent": max(counts),
+            "max_heartbeat_gap_ms": max_gap,
+            **measured,
+        }), flush=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=30, choices=range(5, 120), metavar="5–119")
+    parser.add_argument("--agents", type=int, nargs="+", choices=range(1, 101), metavar="1–100")
     args = parser.parse_args()
-    for interval in (300_000, 2000):
-        with tempfile.TemporaryDirectory() as temp:
-            run(Path(temp), interval, args.seconds)
+    if args.agents:
+        for count in args.agents:
+            with tempfile.TemporaryDirectory() as temp:
+                run_fleet(Path(temp), count, args.seconds)
+    else:
+        for interval in (300_000, 2000):
+            with tempfile.TemporaryDirectory() as temp:
+                run(Path(temp), interval, args.seconds)

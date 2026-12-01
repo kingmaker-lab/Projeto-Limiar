@@ -96,3 +96,22 @@ Reproduza no Linux depois de compilar o pacote, com Java e Node.js no caminho de
 ```bash
 python3 daedalus/tests/resources.py --seconds 30
 ```
+
+### Escala local com múltiplos agentes
+
+O ensaio no Intel Celeron N4020 usou Java 21.0.13.1, Node.js 22.22.0 e um processo Node.js real por agente. Em cada rodada, o núcleo iniciou com um banco SQLite vazio e os agentes coletaram a cada 2 segundos. A janela de 30 segundos começou depois que todos estavam online e enviando CPU, RAM e disco, seguida de 5 segundos de espera. Não havia navegador nem sessões SSE ativas.
+
+| Agentes | Heartbeats gravados | Maior intervalo por agente | CPU Java | RSS Java | CPU Node.js total | RSS Node.js combinado |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 15 | 2.069 ms | 0,60% | 76,03 MiB | 0,43% | 44,86 MiB |
+| 4 | 60 | 2.073 ms | 1,23% | 73,93 MiB | 1,60% | 180,91 MiB |
+| 8 | 120 | 2.069 ms | 2,20% | 78,35 MiB | 3,67% | 373,96 MiB |
+| 16 | 240 | 2.047 ms | 5,77% | 97,75 MiB | 7,83% | 744,79 MiB |
+
+Todos os agentes gravaram 15 heartbeats por rodada e estavam online com as três leituras ao final. O maior intervalo foi calculado a partir dos timestamps de recebimento registrados pelo núcleo. A CPU usa um núcleo lógico como referência. O RSS combinado é o maior valor da soma das leituras de RSS dos processos Node.js em um mesmo ciclo de observação, com amostragem a cada segundo. Páginas compartilhadas podem aparecer no RSS de vários processos.
+
+A rodada de 16 agentes sustenta 8 heartbeats por segundo em média durante a janela medida. Como núcleo e agentes rodaram na mesma máquina, o custo agregado de Node.js inclui os 16 processos locais. Uma execução curta por cenário mede a capacidade observada nesse recorte. Falta avaliar sessões SSE, agentes remotos e carga sustentada.
+
+```bash
+python3 daedalus/tests/resources.py --seconds 30 --agents 1 4 8 16
+```
