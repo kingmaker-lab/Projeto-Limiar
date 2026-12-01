@@ -1,5 +1,6 @@
 """Measure Linux process resources with one Java core and local Node agents."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing
 import json
 import os
@@ -7,7 +8,10 @@ from pathlib import Path
 import secrets
 import sqlite3
 import tempfile
+from threading import Event
 import time
+import urllib.error
+import urllib.request
 
 from smoke import AGENTS, ROOT, origin_from, process, request, wait_for
 
@@ -96,7 +100,53 @@ def sample_times(db):
         return times
 
 
-def run_fleet(directory, count, seconds):
+def watch_sse(base, count, stop, ready):
+    snapshots = []
+    connections = 0
+    rejected = 0
+    while not stop.is_set():
+        try:
+            with urllib.request.urlopen(base + "/api/v1/events", timeout=6) as stream:
+                assert stream.headers.get_content_type() == "text/event-stream"
+                connections += 1
+                for line in stream:
+                    if stop.is_set():
+                        break
+                    if line.startswith(b"data: "):
+                        snapshot = json.loads(line[6:])
+                        assert len(snapshot) == count
+                        assert all(row["status"] == "online" and None not in row["sample"].values()
+                                   for row in snapshot)
+                        snapshots.append(time.monotonic())
+                        ready.set()
+        except urllib.error.HTTPError as error:
+            with error:
+                if error.code != 503:
+                    raise
+                rejected += 1
+        stop.wait(3)
+    return snapshots, connections, rejected
+
+
+def summarize_viewers(results, start, end):
+    if not results:
+        return {}
+    intervals = []
+    counts = []
+    for snapshots, _, _ in results:
+        arrivals = [at for at in snapshots if start <= at <= end]
+        assert arrivals
+        counts.append(len(arrivals))
+        intervals.extend(current - previous for previous, current in zip(arrivals, arrivals[1:]))
+    return {
+        "sse_snapshots_per_viewer": [min(counts), max(counts)],
+        "sse_max_snapshot_gap_ms": round(1000 * max(intervals)) if intervals else None,
+        "sse_connections": sum(connections for _, connections, _ in results),
+        "sse_http_503": sum(rejected for _, _, rejected in results),
+    }
+
+
+def run_fleet(directory, count, seconds, viewers=0):
     tokens = {f"load-{index:02}": secrets.token_urlsafe(32) for index in range(count)}
     log = directory / "server.log"
     db = directory / "genesis.sqlite"
@@ -131,10 +181,22 @@ def run_fleet(directory, count, seconds):
             )
 
         wait_for(all_healthy, timeout=30)
-        time.sleep(5)
-        before = sample_times(db)
-        measured = observe({"java": [server.pid], "node": [agent.pid for agent in agents]}, seconds)
-        after = sample_times(db)
+        stop_viewers = Event()
+        with ThreadPoolExecutor(max_workers=max(1, viewers)) as pool:
+            ready = [Event() for _ in range(viewers)]
+            subscribers = [pool.submit(watch_sse, base, count, stop_viewers, event) for event in ready]
+            try:
+                for event in ready:
+                    assert event.wait(timeout=10), "SSE viewer did not receive the initial snapshot"
+                time.sleep(5)
+                before = sample_times(db)
+                start = time.monotonic()
+                measured = observe({"java": [server.pid], "node": [agent.pid for agent in agents]}, seconds)
+                end = time.monotonic()
+                after = sample_times(db)
+            finally:
+                stop_viewers.set()
+            viewer_stats = summarize_viewers([task.result() for task in subscribers], start, end)
         assert all_healthy()
         counts = [len(after[agent]) - len(before[agent]) for agent in tokens]
         assert min(counts) > 0
@@ -145,6 +207,8 @@ def run_fleet(directory, count, seconds):
         )
         print(json.dumps({
             "agents": count,
+            "sse_viewers": viewers,
+            **viewer_stats,
             "seconds": seconds,
             "heartbeat_interval_ms": 2000,
             "additional_samples": sum(counts),
@@ -159,11 +223,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=30, choices=range(5, 120), metavar="5–119")
     parser.add_argument("--agents", type=int, nargs="+", choices=range(1, 101), metavar="1–100")
+    parser.add_argument("--viewers", type=int, nargs="+", choices=range(9), metavar="0–8")
     args = parser.parse_args()
+    if args.viewers and not args.agents:
+        parser.error("--viewers requires --agents")
     if args.agents:
         for count in args.agents:
-            with tempfile.TemporaryDirectory() as temp:
-                run_fleet(Path(temp), count, args.seconds)
+            for viewers in args.viewers or [0]:
+                with tempfile.TemporaryDirectory() as temp:
+                    run_fleet(Path(temp), count, args.seconds, viewers)
     else:
         for interval in (300_000, 2000):
             with tempfile.TemporaryDirectory() as temp:

@@ -115,3 +115,20 @@ A rodada de 16 agentes sustenta 8 heartbeats por segundo em média durante a jan
 ```bash
 python3 daedalus/tests/resources.py --seconds 30 --agents 1 4 8 16
 ```
+
+### Ingestão com oito visualizadores SSE
+
+Em uma segunda rodada no N4020, 16 agentes locais enviaram heartbeat a cada 2 segundos. Comparei duas janelas de 75 segundos com instalações novas, uma sem assinantes e outra com oito clientes HTTP lendo SSE, o limite configurado no núcleo. Cada janela começou após todos os agentes e assinantes estarem prontos e cinco segundos de espera. Os clientes verificaram que cada snapshot recebido continha os 16 agentes online com CPU, RAM e disco. Eles tentaram reconectar três segundos após o encerramento da conexão.
+
+| Clientes SSE | Heartbeats | Maior intervalo de heartbeat | CPU Java | RSS Java | CPU Node.js total | RSS Node.js combinado |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 592 | 2.090 ms | 3,79% | 97,53 MiB | 6,35% | 758,32 MiB |
+| 8 | 597 | 2.053 ms | 5,45% | 105,60 MiB | 5,40% | 768,62 MiB |
+
+Com oito clientes SSE, cada visualizador recebeu 36 snapshots durante a medição e reconectou uma vez. Houve 16 conexões aceitas e nenhum HTTP 503. O maior intervalo entre snapshots recebidos por um visualizador foi 5.012 ms. O maior intervalo entre heartbeats do mesmo agente permaneceu em 2.053 ms nessa rodada. As contagens por agente foram de 37 a 38, conforme o alinhamento de cada heartbeat com a janela de 75 segundos.
+
+Os números de CPU e RSS são observações de uma execução por cenário. O teste usa clientes HTTP em loopback e cobre um ciclo de renovação da conexão SSE. Sessões reais no navegador, redes remotas e operação por horas ainda precisam de medição.
+
+```bash
+python3 daedalus/tests/resources.py --seconds 75 --agents 16 --viewers 0 8
+```
