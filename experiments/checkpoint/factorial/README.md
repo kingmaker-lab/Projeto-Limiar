@@ -31,3 +31,11 @@ python3 experiments/checkpoint/factorial/analyze.py nova-coleta
 ```
 
 faults.csv registra a correlação descritiva de Spearman entre faltas menores durante as janelas e tempo poupado frente ao braço síncrono correspondente, dentro de cada condição e agenda. Entram somente quartetos cujo braço assíncrono abriu ao menos um escritor. A contagem de faltas depende também do número de janelas e do volume de memória tocado. Essa associação não identifica uma penalidade causal por falta de página.
+
+O contraste combinado FS−AA mede a inversão de sinal na grade densa. Para reproduzir as saídas publicadas a partir dos dados brutos, execute `make reproduce-prometheus-factorial` na raiz.
+
+## Aplicação em sistemas
+
+Para um pipeline que pode retomar por bloco, meça o tempo de persistência no caminho crítico e o trabalho perdido após uma interrupção. A mesma política pode economizar tempo de gravação e ampliar a distância até o último ponto recuperável. Registre também quanto trabalho o sistema pode perder dentro do seu contrato de recuperação.
+
+Um gateway com eMMC, um banco com WAL ou um treinador que salva tensores em um nó preemptível precisa de calibração com o seu formato de estado, volume e padrão de interrupção. A grade de 128–192 KiB investiga uma hipótese gerada no N4020. O ensaio usa queda de processos com o kernel em funcionamento. Durabilidade sob perda de energia, desgaste físico de flash e custos específicos da serialização de tensores exigem medidas próprias.

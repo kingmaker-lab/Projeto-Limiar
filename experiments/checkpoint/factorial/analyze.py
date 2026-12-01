@@ -63,8 +63,8 @@ def summarize(folder):
         samples=[]
         for quartet in rows:
             fs,fa,ss,aa=[quartet[p]['wall_ns']/1e6 for p in ARMS]
-            samples.append((fs-fa,ss-aa,fs-ss,fa-aa,fa+ss-fs-aa))
-        # Common resampling indices retain the joint structure of the five estimates.
+            samples.append((fs-fa,ss-aa,fs-ss,fa-aa,fa+ss-fs-aa,fs-aa))
+        # Common resampling indices retain the joint structure of the estimates.
         rng=random.Random(SEED+cell)
         columns=list(zip(*samples))
         draws=[[] for _ in columns]
@@ -72,7 +72,7 @@ def summarize(folder):
             idx=rng.choices(range(REPS),k=REPS)
             for column,out in zip(columns,draws):
                 out.append(median(column[i] for i in idx))
-        for label,values,dist in zip(('fork_fixed','fork_adaptive','agenda_sync','agenda_async','interaction'),columns,draws):
+        for label,values,dist in zip(('fork_fixed','fork_adaptive','agenda_sync','agenda_async','interaction','combined'),columns,draws):
             dist.sort()
             contrasts.append(dict(calendar=cal,kib=kib,effect=label,median_ms=median(values),
                 lo95_ms=quantile(dist,.025),hi95_ms=quantile(dist,.975),positive=sum(x>0 for x in values)))
@@ -83,7 +83,7 @@ def summarize(folder):
             rho=(correlation(ranks(faults),ranks(savings))
                  if len(set(faults))>1 and len(set(savings))>1 else None)
             associations.append(dict(calendar=cal,kib=kib,writer=writer,
-                runs_with_fork=len(active),spearman_minor_vs_time_saved=rho))
+                runs_with_fork=len(active),spearman_minor_vs_time_saved=round(rho,6) if rho is not None else None))
         for p in ARMS:
             group=[r[p] for r in rows]
             arms.append(dict(calendar=cal,kib=kib,policy=p,wall_ms=median(a['wall_ns']/1e6 for a in group),
