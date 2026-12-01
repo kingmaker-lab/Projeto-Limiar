@@ -145,3 +145,16 @@ python3 inventario.py rotas exemplos/urls-historicas.txt --scope escopo.exemplo.
 ```
 
 A saída agrupa duas rotas e registra uma linha descartada por falta de correspondência exata com a lista de origens. O mapa guarda os caminhos e os nomes de parâmetros. Valores e fragmentos são descartados. Revise a saída antes de compartilhá-la, pois nomes e caminhos podem conter informações privadas. URLs históricas documentam o que consta no arquivo de entrada. A ferramenta lê somente arquivos locais.
+
+### Consolide várias fontes
+
+Repita `--entrada FONTE ARQUIVO` para reunir arquivos JSONL em um inventário:
+
+```sh
+python3 inventario.py consolidar \
+  --entrada subfinder exemplos/subfinder.inventario.jsonl \
+  --entrada dnsx exemplos/dnsx.inventario.jsonl \
+  --entrada httpx exemplos/httpx.inventario.jsonl
+```
+
+O exemplo registra `app.example.com` uma vez em `hosts`, com `dnsx` e `subfinder` em `sources`. As origens do httpx ficam em `origins`, preservando esquema e porta. Essa separação evita inferir um serviço HTTP a partir de um nome de host. Você pode repetir a mesma fonte com arquivos diferentes. O comando usa apenas os arquivos fornecidos e exporta JSON.

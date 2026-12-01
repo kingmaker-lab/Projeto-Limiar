@@ -50,6 +50,39 @@ class InventarioTest(unittest.TestCase):
         for value in ("FICTICIO", "escuro", "cdn.example.com", "#topo"):
             self.assertNotIn(value, result.stdout)
 
+    def test_consolidates_multiple_files_and_preserves_provenance(self):
+        result = self.cli(
+            "consolidar",
+            "--entrada", "subfinder", "exemplos/subfinder.inventario.jsonl",
+            "--entrada", "dnsx", "exemplos/dnsx.inventario.jsonl",
+            "--entrada", "httpx", "exemplos/httpx.inventario.jsonl",
+            "--entrada", "httpx", "exemplos/httpx.inventario.jsonl",
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {
+            "schema": 1,
+            "hosts": [
+                {"value": "app.example.com", "sources": ["dnsx", "subfinder"]},
+                {"value": "docs.example.com", "sources": ["subfinder"]},
+            ],
+            "origins": [
+                {"value": "https://api.example.com:8443", "sources": ["httpx"]},
+                {"value": "https://app.example.com", "sources": ["httpx"]},
+            ],
+        })
+
+    def test_consolidation_rejects_invalid_input_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "invalido.jsonl"
+            path.write_text('{"host":false}\n')
+            result = self.cli(
+                "consolidar", "--entrada", "subfinder", "exemplos/subfinder.inventario.jsonl",
+                "--entrada", "dnsx", str(path),
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertIn("linha 1", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

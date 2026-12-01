@@ -36,8 +36,8 @@ def hostname(value):
         return urlsplit(origin("https://" + value, scope=True)).hostname
 
 
-def import_inventory(args):
-    field = FORMATS[args.source]
+def inventory_values(source, path):
+    field = FORMATS[source]
 
     def convert(line):
         entry = json.loads(line)
@@ -46,9 +46,29 @@ def import_inventory(args):
             raise ValueError("campo ausente")
         return origin(value) if field == "url" else hostname(value)
 
-    unique = sorted(set(records(args.file, convert)))
-    kind = "origins" if field == "url" else "hosts"
+    return records(path, convert)
+
+
+def import_inventory(args):
+    kind = "origins" if args.source == "httpx" else "hosts"
+    unique = sorted(set(inventory_values(args.source, args.file)))
     return {"schema": 1, "source": args.source, kind: unique}
+
+
+def consolidate(args):
+    groups = {"hosts": defaultdict(set), "origins": defaultdict(set)}
+    for source, filename in args.entrada:
+        if source not in FORMATS:
+            raise ValueError("fonte inválida. Use subfinder, dnsx ou httpx")
+        kind = "origins" if source == "httpx" else "hosts"
+        for value in inventory_values(source, Path(filename)):
+            groups[kind][value].add(source)
+    return {
+        "schema": 1,
+        **{kind: [{"value": value, "sources": sorted(sources)}
+                  for value, sources in sorted(entries.items())]
+           for kind, entries in groups.items()},
+    }
 
 
 def map_routes(args):
@@ -85,12 +105,16 @@ def main():
     ingest = commands.add_parser("importar", help="importa JSONL já coletado")
     ingest.add_argument("source", choices=FORMATS)
     ingest.add_argument("file", type=Path)
+    merge = commands.add_parser("consolidar", help="deduplica inventários de múltiplas fontes")
+    merge.add_argument("--entrada", nargs=2, action="append", required=True,
+                       metavar=("FONTE", "ARQUIVO"), help="repita para cada arquivo JSONL")
     routes = commands.add_parser("rotas", help="agrupa URLs HTTP(S) de uma lista de texto")
     routes.add_argument("file", type=Path)
     routes.add_argument("--scope", required=True, type=Path)
     args = parser.parse_args()
     try:
-        result = import_inventory(args) if args.command == "importar" else map_routes(args)
+        handlers = {"importar": import_inventory, "consolidar": consolidate, "rotas": map_routes}
+        result = handlers[args.command](args)
         print(json.dumps(result, indent=2))
         return 0
     except (OSError, ValueError) as exc:
