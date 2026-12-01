@@ -1,0 +1,28 @@
+name: Daedalus Genesis
+on:
+  push:
+    paths:
+      - "daedalus/**"
+      - ".github/workflows/daedalus-genesis.yml"
+  pull_request:
+    paths:
+      - "daedalus/**"
+      - ".github/workflows/daedalus-genesis.yml"
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: debian:13-slim
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git openjdk-21-jdk-headless maven nodejs python3
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: mvn -B -ntp -f daedalus/pom.xml package
+      - run: node --check daedalus/agent/agent.mjs
+      - run: node --input-type=module --check < daedalus/src/main/resources/web/app.js
+      - run: python3 daedalus/tests/smoke.py

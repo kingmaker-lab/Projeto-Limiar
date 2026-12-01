@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daedalus · Genesis</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Projeto Limiar</p>
+      <h1>Daedalus</h1>
+      <p id="connection" role="status">Conectando ao servidor…</p>
+    </header>
+    <section aria-labelledby="agents-title">
+      <h2 id="agents-title">Agentes</h2>
+      <p id="empty" hidden>Nenhum agente registrado.</p>
+      <ul id="agents"></ul>
+    </section>
+  </main>
+  <template id="agent-card">
+    <li>
+      <h3></h3>
+      <p class="status"></p>
+      <dl>
+        <dt>CPU</dt><dd data-field="cpu"></dd>
+        <dt>RAM</dt><dd data-field="ram"></dd>
+        <dt>Disco</dt><dd data-field="disk"></dd>
+      </dl>
+      <p>Último heartbeat <time></time></p>
+    </li>
+  </template>
+</body>
+</html>
