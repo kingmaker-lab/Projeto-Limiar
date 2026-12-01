@@ -17,6 +17,7 @@ AGENT = "/api/v1/agents/test-host"
 AGENTS = "/api/v1/agents"
 REGISTER = AGENT + "/register"
 HEARTBEAT = AGENT + "/heartbeat"
+HISTORY = AGENT + "/history"
 
 
 @contextlib.contextmanager
@@ -94,18 +95,20 @@ def run(directory):
         "DAEDALUS_DB": str(db),
         "DAEDALUS_AGENT_TOKENS": json.dumps({"test-host": token, "other-host": other}),
     }
-    java = ["java", "-jar", str(ROOT / "target/daedalus-0.1.0.jar")]
+    java = ["java", "-jar", str(ROOT / "target/daedalus-0.1.1.jar")]
     with process(java, server_env, log):
         base = wait_for(lambda: origin_from(log))
         assert json.loads(request(base, "/health")[1])["status"] == "ok"
         assert b'type="module"' in request(base, "/")[1]
         assert b"EventSource" in request(base, "/app.js")[1]
+        assert request(base, HISTORY)[0] == 404
         assert request(base, REGISTER, body=b"{}")[0] == 401
         assert request(base, REGISTER, body=b"{}", token=other)[0] == 401
         assert request(base, REGISTER, body=b" " * 1025, token=token)[0] == 413
         assert request(base, REGISTER, body=b"{}{}", token=token)[0] == 400
         assert request(base, REGISTER, body=b"{}", token=token)[0] == 201
         assert request(base, REGISTER, body=b"{}", token=token)[0] == 200
+        assert request(base, HISTORY) == (200, b"[]")
         assert request(base, HEARTBEAT, body=b'{"cpuPercent":120}', token=token)[0] == 400
 
         with urllib.request.urlopen(base + "/api/v1/events", timeout=12) as stream:
@@ -123,6 +126,10 @@ def run(directory):
                 first = event_with_status(stream, "online")
                 second = event_with_status(stream, "online")
                 assert second["lastSeen"] > first["lastSeen"]
+                history = json.loads(request(base, HISTORY)[1])
+                assert history == sorted(history, key=lambda row: row["receivedAt"], reverse=True)
+                for update in (first, second):
+                    assert {"receivedAt": update["lastSeen"], **update["sample"]} in history
                 sample = second["sample"]
                 assert 0 <= sample["cpuPercent"] <= 100
                 for metric in ("ram", "disk"):
@@ -143,7 +150,29 @@ def run(directory):
         base = wait_for(lambda: origin_from(log))
         assert json.loads(request(base, AGENTS)[1]) == [offline]
         assert json.loads(request(base, "/api/v1/audit")[1]) == records
-    print("OK: autenticação, limites, SSE, heartbeat, offline, auditoria e reinício")
+        persisted = json.loads(request(base, HISTORY)[1])
+        assert len(persisted) >= 2
+        assert persisted[0] == {"receivedAt": offline["lastSeen"], **offline["sample"]}
+
+    # Recreate the 0.1.0 schema and verify that the existing last sample is recovered.
+    with contextlib.closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("DROP TRIGGER record_sample")
+        conn.execute("DROP TABLE samples")
+    with process(java, server_env, log):
+        base = wait_for(lambda: origin_from(log))
+        assert json.loads(request(base, HISTORY)[1]) == persisted[:1]
+        assert json.loads(request(base, "/api/v1/audit")[1]) == records
+
+    # Exercise the same retention trigger without waiting two minutes for 121 heartbeats.
+    with contextlib.closing(sqlite3.connect(db)) as conn, conn:
+        timestamps = range(offline["lastSeen"] + 1000, offline["lastSeen"] + 122000, 1000)
+        conn.executemany("UPDATE agents SET last_seen = ?", ((at,) for at in timestamps))
+        count, oldest, newest = conn.execute(
+            "SELECT COUNT(*), MIN(received_at), MAX(received_at) FROM samples"
+        ).fetchone()
+        assert (count, oldest, newest) == (120, timestamps[1], timestamps[-1])
+
+    print("OK: autenticação, limites, SSE, offline, auditoria, migração e retenção")
 
 
 if __name__ == "__main__":

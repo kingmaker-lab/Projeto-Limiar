@@ -1,6 +1,6 @@
-# Protocolo Daedalus · Genesis 0.1
+# Protocolo Daedalus · Genesis 0.1.1
 
-O agente Node.js coleta CPU, RAM e disco do host e envia um heartbeat autenticado ao núcleo Java 21. O núcleo guarda a última amostra por agente no SQLite e entrega o estado ao painel JavaScript por SSE. O fluxo é apenas observacional.
+O agente Node.js coleta CPU, RAM e disco do host e envia um heartbeat autenticado ao núcleo Java 21. O núcleo guarda as 120 amostras mais recentes por agente no SQLite e entrega o estado ao painel JavaScript por SSE. O fluxo é apenas observacional.
 
 ## Executar localmente
 
@@ -15,7 +15,7 @@ mvn -B -ntp -f daedalus/pom.xml package
   token=$(openssl rand -hex 32)
   export DAEDALUS_AGENT_TOKENS=$(printf '{"local":"%s"}' "$token")
   export DAEDALUS_DB="$state_dir/genesis.sqlite"
-  java -jar daedalus/target/daedalus-0.1.0.jar &
+  java -jar daedalus/target/daedalus-0.1.1.jar &
   server=$!
   trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true; rm -rf -- "$state_dir"' EXIT
   unset DAEDALUS_AGENT_TOKENS
@@ -55,12 +55,13 @@ O núcleo escuta apenas em `127.0.0.1`, aceita `Host` igual a `127.0.0.1` ou `lo
 - `POST /api/v1/agents/{id}/register` recebe `{}` e retorna 201 no primeiro registro ou 200 nas repetições. O primeiro registro e a auditoria são gravados na mesma operação.
 - `POST /api/v1/agents/{id}/heartbeat` recebe os cinco campos numéricos `cpuPercent`, `ramUsed`, `ramTotal`, `diskUsed` e `diskTotal`. Responde 204 ao gravar, 404 sem registro e 429 para menos de um segundo entre amostras aceitas do mesmo agente. Ambos os POSTs exigem Bearer e JSON de até 1 KiB.
 - `GET /api/v1/agents` lista estado e última amostra. Timestamps são milissegundos desde a época Unix e usam o relógio do núcleo. Agentes ficam em `pending` até o primeiro heartbeat, em `online` enquanto recentes e em `offline` quando vencem.
-- `GET /api/v1/events` publica eventos `agents` com a mesma lista quando ela muda, com verificação a cada dois segundos. Há até oito conexões SSE simultâneas e o navegador reconecta automaticamente.
+- `GET /api/v1/agents/{id}/history` retorna as amostras da mais recente para a mais antiga, cada uma com `receivedAt` em milissegundos Unix. Um agente cadastrado sem amostras retorna uma lista vazia. Um ID desconhecido retorna 404. O painel permite consultar esse histórico por agente.
+- `GET /api/v1/events` publica eventos `agents` com a mesma lista quando ela muda, com verificação a cada dois segundos. Há até oito conexões SSE simultâneas e o navegador reconecta automaticamente. Após uma falha HTTP que encerre o SSE, o painel tenta novamente com espera progressiva de até 30 segundos.
 - `GET /api/v1/audit` apresenta os registros de cadastro. `GET /health` verifica se o núcleo consegue consultar o banco.
 
 A CPU representa tempo ocupado no intervalo de observação, agregado entre núcleos. RAM usada é total menos memória livre reportada pelo Node.js e pode incluir cache. Disco usado é o total de blocos menos todos os blocos livres (incluindo os livres reservados ao sistema), para o caminho configurado. RAM e disco são reportados em bytes inteiros. O painel mostra GiB.
 
-A Genesis armazena até 100 agentes e guarda apenas a última amostra de cada um. A auditoria registra cadastros. O projeto usa uma única instância Java por banco SQLite e uma conexão serializada. Não há histórico de métricas, remoção de agentes via API ou controle remoto. O desenho usa o servidor HTTP do JDK com virtual threads e o agente usa somente APIs nativas do Node.js.
+A Genesis armazena até 100 agentes e mantém até 120 amostras por agente. Cada heartbeat aceito atualiza o estado, grava a nova amostra e remove o excedente na mesma operação SQLite. Na primeira abertura de um banco 0.1.0, a última amostra existente é incluída no histórico de cada agente que já enviou dados. A auditoria registra cadastros. O projeto usa uma única instância Java por banco SQLite e uma conexão serializada. O histórico tem retenção por quantidade de amostras, sem janela fixa em horas. A remoção de agentes via API e o controle remoto estão fora do escopo da Genesis. O desenho usa o servidor HTTP do JDK com virtual threads e o agente usa somente APIs nativas do Node.js.
 
 ## Verificar
 
@@ -71,9 +72,9 @@ node --input-type=module --check < daedalus/src/main/resources/web/app.js
 python3 daedalus/tests/smoke.py
 ```
 
-O teste requer Python 3, usa porta e banco temporários, inicia o agente real e verifica autenticação, validação, duas amostras entregues por SSE, transição offline, recuperação após reinício e integridade do SQLite.
+O teste requer Python 3, usa porta e banco temporários, inicia o agente real e verifica autenticação, validação, duas amostras entregues por SSE, transição offline, integridade do SQLite, recuperação após reinício, migração do esquema anterior e retenção das 120 amostras mais recentes.
 
-### Verificação local observada
+### Verificação local observada na 0.1.0
 
 O teste passou em um Intel Celeron N4020 com Java 21.0.13.1, Maven 3.9.12 e Node.js 22.22.0. Uma amostra do teste registrou CPU de 100%, RAM de 3.275.231.232 / 3.926.794.240 bytes e disco de 311.922.688 / 1.963.397.120 bytes no sistema de arquivos temporário usado pela verificação. Esses valores são uma leitura do host durante o teste. O consumo dos processos e a capacidade sob carga ainda precisam de medição.
 

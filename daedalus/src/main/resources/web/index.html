@@ -19,6 +19,24 @@
       <p id="empty" hidden>Nenhum agente registrado.</p>
       <ul id="agents"></ul>
     </section>
+    <section class="history" aria-labelledby="history-title">
+      <h2 id="history-title">Histórico recente</h2>
+      <form id="history-form">
+        <label for="history-agent">Agente</label>
+        <select id="history-agent" required disabled>
+          <option value="">Selecione um agente</option>
+        </select>
+        <button id="history-submit" disabled>Consultar</button>
+      </form>
+      <p id="history-status" role="status"></p>
+      <div class="table-scroll" id="history-results" hidden>
+        <table aria-label="Amostras recentes, da mais nova para a mais antiga">
+          <thead><tr><th scope="col">Recebida em</th><th scope="col">CPU</th>
+            <th scope="col">RAM</th><th scope="col">Disco</th></tr></thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
   <template id="agent-card">
     <li>

@@ -126,7 +126,7 @@ public final class Genesis {
                 case "/health" -> {
                     method(exchange, "GET");
                     store.check();
-                    json(exchange, 200, Map.of("status", "ok", "version", "0.1.0"));
+                    json(exchange, 200, Map.of("status", "ok", "version", "0.1.1"));
                 }
                 case "/api/v1/agents" -> {
                     method(exchange, "GET");
@@ -158,11 +158,17 @@ public final class Genesis {
         String[] parts = path.split("/", -1);
         if (parts.length != 6 || !parts[1].equals("api") || !parts[2].equals("v1")
                 || !parts[3].equals("agents") || !validId(parts[4])
-                || !(parts[5].equals("register") || parts[5].equals("heartbeat"))) {
+                || !(parts[5].equals("register") || parts[5].equals("heartbeat")
+                || parts[5].equals("history"))) {
             throw new RequestError(404, "not_found");
         }
-        method(exchange, "POST");
         String id = parts[4];
+        if (parts[5].equals("history")) {
+            method(exchange, "GET");
+            json(exchange, 200, store.history(id));
+            return;
+        }
+        method(exchange, "POST");
         String auth = exchange.getRequestHeaders().getFirst("Authorization");
         byte[] expected = credentials.get(id);
         if (expected == null || auth == null || auth.length() > 135 || !auth.startsWith("Bearer ")
