@@ -70,7 +70,7 @@ def request(base, path, *, body=None, token=None):
             return error.code, error.read()
 
 
-def event_with_status(stream, expected):
+def event_with_status(stream, expected, matches=lambda agent: True):
     deadline = time.monotonic() + 12
     while time.monotonic() < deadline:
         line = stream.readline()
@@ -78,7 +78,7 @@ def event_with_status(stream, expected):
             break
         if line.startswith(b"data: "):
             snapshot = json.loads(line[6:])
-            if snapshot and snapshot[0]["status"] == expected:
+            if snapshot and snapshot[0]["status"] == expected and matches(snapshot[0]):
                 return snapshot[0]
     raise AssertionError("Expected SSE state " + expected)
 
@@ -95,7 +95,7 @@ def run(directory):
         "DAEDALUS_DB": str(db),
         "DAEDALUS_AGENT_TOKENS": json.dumps({"test-host": token, "other-host": other}),
     }
-    java = ["java", "-jar", str(ROOT / "target/daedalus-0.1.1.jar")]
+    java = ["java", "-jar", str(ROOT / "target/daedalus-0.1.2.jar")]
     with process(java, server_env, log):
         base = wait_for(lambda: origin_from(log))
         assert json.loads(request(base, "/health")[1])["status"] == "ok"
@@ -111,6 +111,11 @@ def run(directory):
         assert request(base, HISTORY) == (200, b"[]")
         assert request(base, HEARTBEAT, body=b'{"cpuPercent":120}', token=token)[0] == 400
 
+        invalid_pair = b'{"cpuPercent":null,"ramUsed":null,"ramTotal":null,"diskUsed":7,"diskTotal":null}'
+        assert request(base, HEARTBEAT, body=invalid_pair, token=token)[0] == 400
+        disk = directory / "disk"
+        disk.mkdir()
+
         with urllib.request.urlopen(base + "/api/v1/events", timeout=12) as stream:
             assert stream.headers.get_content_type() == "text/event-stream"
             event_with_status(stream, "pending")
@@ -119,7 +124,7 @@ def run(directory):
                 "DAEDALUS_URL": base,
                 "DAEDALUS_AGENT_ID": "test-host",
                 "DAEDALUS_AGENT_TOKEN": token,
-                "DAEDALUS_DISK_PATH": str(directory),
+                "DAEDALUS_DISK_PATH": str(disk),
                 "DAEDALUS_INTERVAL_MS": "2000",
             }
             with process(["node", str(ROOT / "agent/agent.mjs")], agent_env, directory / "agent.log"):
@@ -136,6 +141,27 @@ def run(directory):
                     assert 0 <= sample[metric + "Used"] <= sample[metric + "Total"]
                     assert sample[metric + "Total"] > 0
                 print("Amostra observada:", json.dumps(sample), flush=True)
+
+                disk.rmdir()
+                degraded = event_with_status(stream, "online", lambda row: row["sample"]["diskUsed"] is None)
+                disk_at = degraded["lastValidAt"]["disk"]
+                assert second["lastSeen"] <= disk_at < degraded["lastSeen"]
+                still_online = event_with_status(
+                    stream, "online", lambda row: row["lastSeen"] >= degraded["lastSeen"] + 5000
+                )
+                assert still_online["sample"]["diskTotal"] is None
+                assert still_online["sample"]["cpuPercent"] is not None
+                assert still_online["sample"]["ramTotal"] > 0
+                assert still_online["lastValidAt"] == {
+                    "disk": disk_at, "cpu": still_online["lastSeen"], "ram": still_online["lastSeen"]
+                }
+                history = json.loads(request(base, HISTORY)[1])
+                assert {"receivedAt": still_online["lastSeen"], **still_online["sample"]} in history
+
+                disk.mkdir()
+                recovered = event_with_status(stream, "online", lambda row: row["sample"]["diskUsed"] is not None)
+                assert recovered["lastValidAt"]["disk"] == recovered["lastSeen"] > still_online["lastSeen"]
+                print("Coleta de disco falhou e voltou no mesmo processo Node.js.", flush=True)
             offline = event_with_status(stream, "offline")
             assert offline == json.loads(request(base, AGENTS)[1])[0]
 
@@ -158,9 +184,13 @@ def run(directory):
     with contextlib.closing(sqlite3.connect(db)) as conn, conn:
         conn.execute("DROP TRIGGER record_sample")
         conn.execute("DROP TABLE samples")
+        for column in ("cpu_at", "ram_at", "disk_at"):
+            conn.execute(f"ALTER TABLE agents DROP COLUMN {column}")
+        conn.execute("PRAGMA user_version = 0")
     with process(java, server_env, log):
         base = wait_for(lambda: origin_from(log))
         assert json.loads(request(base, HISTORY)[1]) == persisted[:1]
+        assert json.loads(request(base, AGENTS)[1]) == [offline]
         assert json.loads(request(base, "/api/v1/audit")[1]) == records
 
     # Exercise the same retention trigger without waiting two minutes for 121 heartbeats.
@@ -172,7 +202,7 @@ def run(directory):
         ).fetchone()
         assert (count, oldest, newest) == (120, timestamps[1], timestamps[-1])
 
-    print("OK: autenticação, limites, SSE, offline, auditoria, migração e retenção")
+    print("OK: autenticação, limites, SSE, coleta degradada, recuperação, offline, auditoria, migração e retenção")
 
 
 if __name__ == "__main__":

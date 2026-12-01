@@ -126,7 +126,7 @@ public final class Genesis {
                 case "/health" -> {
                     method(exchange, "GET");
                     store.check();
-                    json(exchange, 200, Map.of("status", "ok", "version", "0.1.1"));
+                    json(exchange, 200, Map.of("status", "ok", "version", "0.1.2"));
                 }
                 case "/api/v1/agents" -> {
                     method(exchange, "GET");
@@ -204,25 +204,36 @@ public final class Genesis {
         throw new RequestError(400, "invalid_json");
     }
 
-    record Sample(double cpuPercent, long ramUsed, long ramTotal, long diskUsed, long diskTotal) {
+    record Sample(Double cpuPercent, Long ramUsed, Long ramTotal, Long diskUsed, Long diskTotal) {
         static Sample parse(JsonNode body) {
+            if (body.size() != 5) throw new RequestError(400, "invalid_sample");
             JsonNode cpu = body.path("cpuPercent");
-            if (body.size() != 5 || !cpu.isNumber() || !Double.isFinite(cpu.doubleValue())
-                    || cpu.doubleValue() < 0 || cpu.doubleValue() > 100) {
-                throw new RequestError(400, "invalid_sample");
+            Double percent = null;
+            if (!cpu.isNull()) {
+                if (!cpu.isNumber() || !Double.isFinite(cpu.doubleValue())
+                        || cpu.doubleValue() < 0 || cpu.doubleValue() > 100) {
+                    throw new RequestError(400, "invalid_sample");
+                }
+                percent = cpu.doubleValue();
             }
-            long ramUsed = bytes(body, "ramUsed");
-            long ramTotal = bytes(body, "ramTotal");
-            long diskUsed = bytes(body, "diskUsed");
-            long diskTotal = bytes(body, "diskTotal");
-            if (ramTotal < 1 || diskTotal < 1 || ramUsed > ramTotal || diskUsed > diskTotal) {
-                throw new RequestError(400, "invalid_sample");
-            }
-            return new Sample(cpu.doubleValue(), ramUsed, ramTotal, diskUsed, diskTotal);
+            Long ramUsed = bytes(body, "ramUsed");
+            Long ramTotal = bytes(body, "ramTotal");
+            Long diskUsed = bytes(body, "diskUsed");
+            Long diskTotal = bytes(body, "diskTotal");
+            validatePair(ramUsed, ramTotal);
+            validatePair(diskUsed, diskTotal);
+            return new Sample(percent, ramUsed, ramTotal, diskUsed, diskTotal);
         }
 
-        private static long bytes(JsonNode body, String name) {
+        private static void validatePair(Long used, Long total) {
+            if ((used == null) != (total == null) || (total != null && (total < 1 || used > total))) {
+                throw new RequestError(400, "invalid_sample");
+            }
+        }
+
+        private static Long bytes(JsonNode body, String name) {
             var field = body.path(name);
+            if (field.isNull()) return null;
             if (!field.isIntegralNumber() || !field.canConvertToLong()
                     || field.longValue() < 0 || field.longValue() > MAX_BYTES) {
                 throw new RequestError(400, "invalid_sample");

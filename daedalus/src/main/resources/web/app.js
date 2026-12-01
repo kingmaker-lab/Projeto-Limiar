@@ -23,18 +23,29 @@ function usage(used, total) {
 }
 
 function render(snapshot) {
-  const cards = snapshot.map(({ id, status, lastSeen, sample }) => {
+  const cards = snapshot.map(({ id, status, lastSeen, lastValidAt, sample }) => {
     const card = template.content.cloneNode(true);
     card.querySelector('h3').textContent = id;
     const state = card.querySelector('.status');
     state.dataset.state = status;
     state.textContent = stateLabel[status];
-    card.querySelector('[data-field="cpu"]').textContent =
-      sample ? number.format(sample.cpuPercent) + '%' : '—';
-    card.querySelector('[data-field="ram"]').textContent =
-      sample ? usage(sample.ramUsed, sample.ramTotal) : '—';
-    card.querySelector('[data-field="disk"]').textContent =
-      sample ? usage(sample.diskUsed, sample.diskTotal) : '—';
+    const values = {
+      cpu: sample?.cpuPercent == null ? null : number.format(sample.cpuPercent) + '%',
+      ram: sample?.ramUsed == null ? null : usage(sample.ramUsed, sample.ramTotal),
+      disk: sample?.diskUsed == null ? null : usage(sample.diskUsed, sample.diskTotal),
+    };
+    card.querySelector('.collection').hidden =
+      status !== 'online' || Object.values(values).every(value => value !== null);
+    for (const [metric, value] of Object.entries(values)) {
+      const field = card.querySelector('[data-field="' + metric + '"]');
+      const seen = lastValidAt[metric];
+      field.textContent = value ?? (sample ? 'Indisponível' : '—');
+      if (sample && value === null && seen !== null) {
+        const previous = document.createElement('small');
+        previous.textContent = 'Última leitura válida: ' + date.format(seen);
+        field.append(previous);
+      }
+    }
     const time = card.querySelector('time');
     if (lastSeen !== null) time.dateTime = new Date(lastSeen).toISOString();
     time.textContent = lastSeen === null ? '—' : date.format(lastSeen);
@@ -88,9 +99,9 @@ document.querySelector('#history-form').addEventListener('submit', async event =
       const row = historyRows.insertRow();
       for (const value of [
         date.format(sample.receivedAt),
-        number.format(sample.cpuPercent) + '%',
-        usage(sample.ramUsed, sample.ramTotal),
-        usage(sample.diskUsed, sample.diskTotal),
+        sample.cpuPercent === null ? '—' : number.format(sample.cpuPercent) + '%',
+        sample.ramUsed === null ? '—' : usage(sample.ramUsed, sample.ramTotal),
+        sample.diskUsed === null ? '—' : usage(sample.diskUsed, sample.diskTotal),
       ]) {
         row.insertCell().textContent = value;
       }

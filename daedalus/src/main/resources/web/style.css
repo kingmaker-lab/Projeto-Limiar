@@ -39,3 +39,5 @@ table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nu
 th, td { padding: .5rem; text-align: right; border-bottom: 1px solid #334348; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
 th { position: sticky; top: 0; background: #1a2528; }
+.collection { color: #ffce93; }
+dd small { display: block; color: #aebfc0; }

@@ -30,24 +30,53 @@ function cpuCounters() {
   }), { idle: 0, total: 0 });
 }
 
-async function sample(previous, current) {
+function cpuPercent(previous, current) {
+  if (!previous || !current) return null;
   const ticks = current.total - previous.total;
   const idle = current.idle - previous.idle;
-  if (ticks <= 0 || idle < 0 || idle > ticks) throw new Error('Contadores de CPU indisponíveis');
-  const disk = await statfs(diskPath, { bigint: true });
-  const ramTotal = os.totalmem();
-  const diskTotal = Number(disk.blocks * disk.bsize);
-  const diskUsed = Number((disk.blocks - disk.bfree) * disk.bsize);
-  if (!Number.isSafeInteger(diskTotal) || diskTotal <= 0 || diskUsed < 0 || diskUsed > diskTotal) {
-    throw new Error('Contadores de disco indisponíveis');
+  return ticks > 0 && idle >= 0 && idle <= ticks ? 100 * (ticks - idle) / ticks : null;
+}
+
+function readCpu() {
+  try {
+    return cpuCounters();
+  } catch {
+    return null;
   }
-  return {
-    cpuPercent: 100 * (ticks - idle) / ticks,
-    ramUsed: ramTotal - os.freemem(),
-    ramTotal,
-    diskUsed,
-    diskTotal,
-  };
+}
+
+function readRam() {
+  try {
+    const total = os.totalmem();
+    const used = total - os.freemem();
+    if (Number.isSafeInteger(total) && total > 0 && used >= 0 && used <= total) {
+      return { ramUsed: used, ramTotal: total };
+    }
+  } catch {
+    // Keep the heartbeat available if the OS cannot provide counters.
+  }
+  return { ramUsed: null, ramTotal: null };
+}
+
+let diskProbe;
+
+async function readDisk() {
+  // Keep at most one operation in flight if a filesystem stalls.
+  let disk = null;
+  if (!diskProbe) {
+    diskProbe = statfs(diskPath, { bigint: true }).catch(() => null).finally(() => {
+      diskProbe = undefined;
+    });
+    disk = await Promise.race([diskProbe, sleep(750, null, { ref: false })]);
+  }
+  if (disk) {
+    const total = Number(disk.blocks * disk.bsize);
+    const used = Number((disk.blocks - disk.bfree) * disk.bsize);
+    if (Number.isSafeInteger(total) && total > 0 && used >= 0 && used <= total) {
+      return { diskUsed: used, diskTotal: total };
+    }
+  }
+  return { diskUsed: null, diskTotal: null };
 }
 
 async function post(base, action, value) {
@@ -71,10 +100,10 @@ async function run() {
 
   const base = endpoint();
   let registered = false;
-  let previous = cpuCounters();
+  let previous = readCpu();
   await sleep(1000, undefined, { signal: stop.signal });
   while (!stop.signal.aborted) {
-    const current = cpuCounters();
+    const current = readCpu();
     try {
       if (!registered) {
         const status = await post(base, 'register', {});
@@ -82,12 +111,16 @@ async function run() {
         registered = true;
         console.log('Agente registrado');
       }
-      const value = await sample(previous, current);
+      const value = {
+        cpuPercent: cpuPercent(previous, current),
+        ...readRam(),
+        ...await readDisk(),
+      };
       const status = await post(base, 'heartbeat', value);
       if (status === 404) registered = false;
       if (status !== 204) throw new Error('Heartbeat HTTP ' + status);
     } catch (error) {
-      if (!stop.signal.aborted) console.error('Coleta ou envio falhou:', error.message);
+      if (!stop.signal.aborted) console.error('Envio do heartbeat falhou:', error.message);
     }
     previous = current;
     await sleep(interval, undefined, { signal: stop.signal });

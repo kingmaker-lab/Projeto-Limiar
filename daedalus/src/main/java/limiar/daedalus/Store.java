@@ -42,41 +42,62 @@ final class Store implements AutoCloseable {
                         INSERT INTO audit VALUES (NEW.id, 'registered', NEW.registered_at);
                     END
                     """);
-            sql.execute("""
-                    CREATE TABLE IF NOT EXISTS samples (
-                        agent_id TEXT NOT NULL,
-                        received_at INTEGER NOT NULL,
-                        cpu REAL NOT NULL,
-                        ram_used INTEGER NOT NULL,
-                        ram_total INTEGER NOT NULL,
-                        disk_used INTEGER NOT NULL,
-                        disk_total INTEGER NOT NULL,
-                        PRIMARY KEY (agent_id, received_at)
-                    ) WITHOUT ROWID
-                    """);
-            sql.execute("""
-                    INSERT INTO samples
-                    SELECT id, last_seen, cpu, ram_used, ram_total, disk_used, disk_total
-                    FROM agents WHERE last_seen IS NOT NULL
-                    ON CONFLICT(agent_id, received_at) DO NOTHING
-                    """);
-            sql.execute("""
-                    CREATE TRIGGER IF NOT EXISTS record_sample AFTER UPDATE OF last_seen ON agents
-                    BEGIN
-                        INSERT INTO samples VALUES (NEW.id, NEW.last_seen, NEW.cpu,
-                            NEW.ram_used, NEW.ram_total, NEW.disk_used, NEW.disk_total);
-                        DELETE FROM samples WHERE agent_id = NEW.id AND received_at <= (
-                            SELECT received_at FROM samples WHERE agent_id = NEW.id
-                            ORDER BY received_at DESC LIMIT 1 OFFSET 120
-                        );
-                    END
-                    """);
+            int version;
+            try (var row = sql.executeQuery("PRAGMA user_version")) {
+                version = row.getInt(1);
+            }
+            if (version == 0) migrateCollection(sql);
+            else if (version != 1) throw new SQLException("Unsupported Daedalus schema version");
             db.commit();
             db.setAutoCommit(true);
         } catch (SQLException failure) {
             db.close();
             throw failure;
         }
+    }
+
+    private static void migrateCollection(java.sql.Statement sql) throws SQLException {
+        sql.execute("ALTER TABLE agents ADD COLUMN cpu_at INTEGER");
+        sql.execute("ALTER TABLE agents ADD COLUMN ram_at INTEGER");
+        sql.execute("ALTER TABLE agents ADD COLUMN disk_at INTEGER");
+        sql.execute("UPDATE agents SET cpu_at = last_seen, ram_at = last_seen, disk_at = last_seen");
+        // Older databases may only have the agents table and its latest sample.
+        sql.execute("""
+                CREATE TABLE IF NOT EXISTS samples (
+                    agent_id TEXT NOT NULL, received_at INTEGER NOT NULL,
+                    cpu REAL, ram_used INTEGER, ram_total INTEGER, disk_used INTEGER, disk_total INTEGER,
+                    PRIMARY KEY (agent_id, received_at)
+                ) WITHOUT ROWID
+                """);
+        sql.execute("DROP TRIGGER IF EXISTS record_sample");
+        sql.execute("ALTER TABLE samples RENAME TO samples_legacy");
+        sql.execute("""
+                CREATE TABLE samples (
+                    agent_id TEXT NOT NULL, received_at INTEGER NOT NULL,
+                    cpu REAL, ram_used INTEGER, ram_total INTEGER, disk_used INTEGER, disk_total INTEGER,
+                    PRIMARY KEY (agent_id, received_at)
+                ) WITHOUT ROWID
+                """);
+        sql.execute("INSERT INTO samples SELECT * FROM samples_legacy");
+        sql.execute("DROP TABLE samples_legacy");
+        sql.execute("""
+                INSERT INTO samples
+                SELECT id, last_seen, cpu, ram_used, ram_total, disk_used, disk_total
+                FROM agents WHERE last_seen IS NOT NULL
+                ON CONFLICT(agent_id, received_at) DO NOTHING
+                """);
+        sql.execute("""
+                CREATE TRIGGER record_sample AFTER UPDATE OF last_seen ON agents
+                BEGIN
+                    INSERT INTO samples VALUES (NEW.id, NEW.last_seen, NEW.cpu,
+                        NEW.ram_used, NEW.ram_total, NEW.disk_used, NEW.disk_total);
+                    DELETE FROM samples WHERE agent_id = NEW.id AND received_at <= (
+                        SELECT received_at FROM samples WHERE agent_id = NEW.id
+                        ORDER BY received_at DESC LIMIT 1 OFFSET 120
+                    );
+                END
+                """);
+        sql.execute("PRAGMA user_version = 1");
     }
 
     synchronized boolean register(String id, long now) throws SQLException {
@@ -96,17 +117,23 @@ final class Store implements AutoCloseable {
     synchronized void heartbeat(String id, long now, Genesis.Sample sample) throws SQLException {
         try (var query = db.prepareStatement("""
                 UPDATE agents SET last_seen = ?, cpu = ?, ram_used = ?, ram_total = ?,
-                    disk_used = ?, disk_total = ?
+                    disk_used = ?, disk_total = ?,
+                    cpu_at = COALESCE(?, cpu_at),
+                    ram_at = COALESCE(?, ram_at),
+                    disk_at = COALESCE(?, disk_at)
                 WHERE id = ? AND (last_seen IS NULL OR last_seen <= ?)
                 """)) {
             query.setLong(1, now);
-            query.setDouble(2, sample.cpuPercent());
-            query.setLong(3, sample.ramUsed());
-            query.setLong(4, sample.ramTotal());
-            query.setLong(5, sample.diskUsed());
-            query.setLong(6, sample.diskTotal());
-            query.setString(7, id);
-            query.setLong(8, now - 1000);
+            query.setObject(2, sample.cpuPercent());
+            query.setObject(3, sample.ramUsed());
+            query.setObject(4, sample.ramTotal());
+            query.setObject(5, sample.diskUsed());
+            query.setObject(6, sample.diskTotal());
+            query.setObject(7, sample.cpuPercent() == null ? null : now);
+            query.setObject(8, sample.ramUsed() == null ? null : now);
+            query.setObject(9, sample.diskUsed() == null ? null : now);
+            query.setString(10, id);
+            query.setLong(11, now - 1000);
             if (query.executeUpdate() == 1) return;
         }
         if (registered(id)) throw new Genesis.RequestError(429, "heartbeat_rate");
@@ -131,7 +158,12 @@ final class Store implements AutoCloseable {
                 agent.put("id", rows.getString("id"));
                 agent.put("registeredAt", rows.getLong("registered_at"));
                 long seen = rows.getLong("last_seen");
-                if (rows.wasNull()) {
+                boolean pending = rows.wasNull();
+                agent.putObject("lastValidAt")
+                        .put("cpu", nullableLong(rows, "cpu_at"))
+                        .put("ram", nullableLong(rows, "ram_at"))
+                        .put("disk", nullableLong(rows, "disk_at"));
+                if (pending) {
                     agent.put("status", "pending").putNull("lastSeen").putNull("sample");
                     continue;
                 }
@@ -162,11 +194,17 @@ final class Store implements AutoCloseable {
     }
 
     private static void sampleFields(ObjectNode sample, ResultSet rows) throws SQLException {
-        sample.put("cpuPercent", rows.getDouble("cpu"))
-                .put("ramUsed", rows.getLong("ram_used"))
-                .put("ramTotal", rows.getLong("ram_total"))
-                .put("diskUsed", rows.getLong("disk_used"))
-                .put("diskTotal", rows.getLong("disk_total"));
+        double cpu = rows.getDouble("cpu");
+        sample.put("cpuPercent", rows.wasNull() ? null : Double.valueOf(cpu))
+                .put("ramUsed", nullableLong(rows, "ram_used"))
+                .put("ramTotal", nullableLong(rows, "ram_total"))
+                .put("diskUsed", nullableLong(rows, "disk_used"))
+                .put("diskTotal", nullableLong(rows, "disk_total"));
+    }
+
+    private static Long nullableLong(ResultSet rows, String column) throws SQLException {
+        long value = rows.getLong(column);
+        return rows.wasNull() ? null : value;
     }
 
     synchronized ArrayNode audit() throws SQLException {
