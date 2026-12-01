@@ -127,3 +127,21 @@ python3 entrega.py verificar entrega-revisada
 A pasta de destino precisa ser nova. Ela recebe cópias dos arquivos indicados e um `manifesto.json` com nome, tamanho e SHA-256 de cada cópia. Guarde o manifesto original para comparações futuras. Depois de transferir a pasta, execute o verificador na cópia. Três listas vazias indicam que todos os arquivos conferem com o manifesto. O comando devolve 1 se encontrar arquivos ausentes, extras ou divergentes, e 2 se houver problema de entrada ou leitura.
 
 A ferramenta compara a integridade com o manifesto apresentado. Se alguém puder substituir também o manifesto, poderá recalcular os hashes. Revise os próprios arquivos antes de montar a entrega, pois as cópias preservam o conteúdo byte a byte. O comando trabalha localmente.
+
+## Aproveite inventários que já estão no celular
+
+O importador lê JSONL salvo anteriormente. Para subfinder e dnsx, usa apenas o campo `host`. Para httpx, usa apenas `url` e exporta as origens únicas. Os resultados servem como inventário para revisão humana. [Subfinder](https://github.com/projectdiscovery/subfinder) · [dnsx](https://github.com/projectdiscovery/dnsx) · [httpx](https://github.com/projectdiscovery/httpx)
+
+```sh
+python3 inventario.py importar httpx exemplos/httpx.inventario.jsonl
+```
+
+O exemplo gera duas origens. Para outros arquivos, troque `httpx` por `subfinder` ou `dnsx` conforme o formato salvo. Se uma linha estiver inválida, a ferramenta informa arquivo e linha.
+
+Para uma lista de URLs históricas em texto, como um arquivo que você já tenha do gau ou waybackurls, use:
+
+```sh
+python3 inventario.py rotas exemplos/urls-historicas.txt --scope escopo.exemplo.txt
+```
+
+A saída agrupa duas rotas e registra uma linha descartada por falta de correspondência exata com a lista de origens. O mapa guarda os caminhos e os nomes de parâmetros. Valores e fragmentos são descartados. Revise a saída antes de compartilhá-la, pois nomes e caminhos podem conter informações privadas. URLs históricas documentam o que consta no arquivo de entrada. A ferramenta lê somente arquivos locais.

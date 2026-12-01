@@ -64,3 +64,7 @@ python3 endpoints.py openapi.exemplo.json --format json > endpoints.json
 O exemplo do Caderno lista três operações. `POST` e `GET` na mesma rota aparecem separadamente, e parâmetros como `{id}` ficam no formato documentado. Com um arquivo próprio, substitua `openapi.exemplo.json` pelo caminho local.
 
 A ferramenta lê apenas `paths` do arquivo fornecido. Ela mantém referências `$ref` como pendências, sem abri-las. A lista descreve o contrato documentado, e o programa de bug bounty define separadamente quais ativos e atividades fazem parte do escopo.
+
+## Importação de inventários e URLs históricas
+
+O [tutorial](TUTORIAL.md#aproveite-inventários-que-já-estão-no-celular) inclui dois comandos de `inventario.py` para usar JSONL já coletado e agrupar caminhos de URLs históricas pela lista de origens.
