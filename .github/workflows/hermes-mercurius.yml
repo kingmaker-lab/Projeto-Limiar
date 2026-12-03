@@ -1,0 +1,55 @@
+name: Hermes Mercurius
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hermes/mercurius/**'
+      - '.github/workflows/hermes-mercurius.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hermes/mercurius/**'
+      - '.github/workflows/hermes-mercurius.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    name: SQLite / PostgreSQL 17 parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: hermes/mercurius
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hermes
+          POSTGRES_PASSWORD: hermes-ci-only
+          POSTGRES_DB: mercurius
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U hermes -d mercurius"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run deterministic evidence parity tests
+        env:
+          HERMES_DATABASE_URL: 'postgresql://hermes:hermes-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mercurius'
+        run: npm test
