@@ -1,0 +1,133 @@
+{
+  "experiment": "HERMES-EXP-001 / Mercurius pilot",
+  "engine": "sqlite",
+  "seed": "2301",
+  "scenarios": {
+    "C01_valid": "PASS",
+    "C04_duplicate_and_key_conflict": "PASS",
+    "C07_sigkill_and_resume": "PASS",
+    "control_divergent_document": "PASS"
+  },
+  "afterCrash": {
+    "journal": [
+      {
+        "id": "SYN-2301-CRASH",
+        "fingerprint": "9dcdaee4e9ff91a2ffdb11cc5a8be9abdd5895b6d15e09f523603e66450b100f",
+        "state": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "fingerprint": "a5cb581cc785d7e174e0056d3d62f0eb8e2939e24105174568a9fc4b1716c63c",
+        "state": "REJECTED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "fingerprint": "3e49a028f45ebaa2bf8281cfbc961682b5e377df7523270ee0ab50520269affa",
+        "state": "ACCEPTED"
+      }
+    ],
+    "results": [
+      {
+        "id": "SYN-2301-INVALID",
+        "code": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "code": "OK"
+      }
+    ],
+    "audit": [
+      {
+        "id": "SYN-2301-CRASH",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "stage": 2,
+        "event": "REJECTED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "stage": 2,
+        "event": "ACCEPTED"
+      }
+    ]
+  },
+  "final": {
+    "journal": [
+      {
+        "id": "SYN-2301-CRASH",
+        "fingerprint": "9dcdaee4e9ff91a2ffdb11cc5a8be9abdd5895b6d15e09f523603e66450b100f",
+        "state": "ACCEPTED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "fingerprint": "a5cb581cc785d7e174e0056d3d62f0eb8e2939e24105174568a9fc4b1716c63c",
+        "state": "REJECTED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "fingerprint": "3e49a028f45ebaa2bf8281cfbc961682b5e377df7523270ee0ab50520269affa",
+        "state": "ACCEPTED"
+      }
+    ],
+    "results": [
+      {
+        "id": "SYN-2301-CRASH",
+        "code": "OK"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "code": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "code": "OK"
+      }
+    ],
+    "audit": [
+      {
+        "id": "SYN-2301-CRASH",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-CRASH",
+        "stage": 2,
+        "event": "ACCEPTED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-INVALID",
+        "stage": 2,
+        "event": "REJECTED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "stage": 1,
+        "event": "RECEIVED"
+      },
+      {
+        "id": "SYN-2301-VALID",
+        "stage": 2,
+        "event": "ACCEPTED"
+      }
+    ]
+  },
+  "evidence_sha256": "8bf578baff9675ab7a9320d1021487e62f69c07283cd5c4eb3aa5b3dfb713dd6"
+}

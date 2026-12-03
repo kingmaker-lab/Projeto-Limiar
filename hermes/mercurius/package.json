@@ -1,0 +1,1 @@
+{"name":"hermes-mercurius","version":"0.1.0","type":"module","private":true,"engines":{"node":">=22.13.0"},"scripts":{"build":"abap_transpile transpile.json","test":"npm run build && node --test","run":"node pilot.mjs"},"dependencies":{"@abaplint/runtime":"2.14.42","@abaplint/transpiler-cli":"2.14.42","pg":"8.23.1"}}
