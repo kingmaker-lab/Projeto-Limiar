@@ -1,0 +1,27 @@
+name: Prometheus · Reproduzir checkpoints
+
+on:
+  push:
+    paths:
+      - '.github/workflows/prometheus-checkpoint.yml'
+      - 'Makefile'
+      - 'experiments/checkpoint/**'
+  pull_request:
+    paths:
+      - '.github/workflows/prometheus-checkpoint.yml'
+      - 'Makefile'
+      - 'experiments/checkpoint/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: make reproduce-prometheus-paired reproduce-prometheus-factorial
