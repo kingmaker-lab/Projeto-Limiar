@@ -1,0 +1,21 @@
+{
+  "environment": "Render Free PostgreSQL 17",
+  "verifiedAt": "2026-12-03T18:18:10.212Z",
+  "status": "passed",
+  "experiment": "HERMES-EXP-001",
+  "engines": [
+    "sqlite",
+    "postgres"
+  ],
+  "seed": "2301",
+  "scenarios": {
+    "C01_valid": "PASS",
+    "C04_duplicate_and_key_conflict": "PASS",
+    "C07_sigkill_and_resume": "PASS",
+    "control_divergent_document": "PASS"
+  },
+  "persistedResults": 3,
+  "auditEvents": 6,
+  "evidence_sha256": "8bf578baff9675ab7a9320d1021487e62f69c07283cd5c4eb3aa5b3dfb713dd6",
+  "revision": "af2321b0274c752dd6d36fa61e5db84ed59286dd"
+}
