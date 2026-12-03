@@ -1,0 +1,27 @@
+{
+  "seed": 30113009,
+  "cooldown_s": 0.5,
+  "kernel": "6.12.118+deb13-amd64",
+  "cpu": "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz",
+  "volume": "/dev/nvme0n1p2 ext4",
+  "source_sha256": {
+    "bench.c": "81a488487a3d82ea1b03b6d22b2bfc0ed289ad731c45c820c4d1213292e90c54",
+    "run.py": "5fd21118dd52fa17ed394284b9d31f4ba181c0582ac5bf2553ead95d62d88017"
+  },
+  "thermal_zone_types": {
+    "thermal_zone0": "acpitz",
+    "thermal_zone1": "SEN1",
+    "thermal_zone2": "SEN2",
+    "thermal_zone3": "SEN4",
+    "thermal_zone4": "INT3400 Thermal",
+    "thermal_zone5": "TCPU",
+    "thermal_zone6": "iwlwifi_1",
+    "thermal_zone7": "x86_pkg_temp"
+  },
+  "logical_sector_bytes": 512,
+  "physical_sector_bytes": 512,
+  "vm_swappiness": 60,
+  "cpu_governor": "schedutil",
+  "cgroup2_mount_mode": "ro",
+  "cache_protocol": "warm file"
+}

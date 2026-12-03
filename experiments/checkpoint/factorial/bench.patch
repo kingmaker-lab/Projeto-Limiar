@@ -1,0 +1,118 @@
+--- bench.c
++++ bench.c
+@@ -12,6 +12,7 @@
+ #include <sys/mman.h>
+ #include <sys/prctl.h>
+ #include <sys/stat.h>
++#include <sys/resource.h>
+ #include <sys/wait.h>
+ #include <time.h>
+ #include <unistd.h>
+@@ -20,13 +21,15 @@
+ typedef struct { uint64_t elapsed; int blocks, async; } Sample;
+ typedef struct {
+     uint64_t foreground, recovery, active, start, probe, compute;
++    long minor, major;
++    int forks;
+     int done, guard, kills, count, lost[3];
+     Sample samples[CAP];
+ } Metrics;
+ 
+ static Metrics *m;
+ static size_t bytes;
+-static int adaptive, calendar, fault, dirfd;
++static int adaptive, asynchronous, calendar, fault, dirfd;
+ static const int kills[][4]={{0},{32,0},{11,25,38,0},{20,43,0}};
+ static const uint64_t mtbf=120000000, budget=5000000000ULL;
+ static void die(const char *s){perror(s);_exit(2);}
+@@ -112,6 +115,16 @@
+     if(p<0||!WIFEXITED(status)||WEXITSTATUS(status))die("writer");
+     return 1;
+ }
++static struct rusage previous;
++static void sample_usage(int first){
++    struct rusage current;
++    if(getrusage(RUSAGE_SELF,&current)) die("getrusage");
++    if(!first){
++        m->minor+=current.ru_minflt-previous.ru_minflt;
++        m->major+=current.ru_majflt-previous.ru_majflt;
++    }
++    previous=current;
++}
+ static void worker(void){
+     pin(0);
+     uint64_t t=ns();
+@@ -128,9 +141,22 @@
+         fill(buf+(end-first-1)*bytes,end-1);
+         m->compute+=ns()-t;
+         m->done++;
+-        if(kills[calendar][fault]==end)raise(SIGSTOP);
++        if(kills[calendar][fault]==end){
++            if(child)sample_usage(0);
++            raise(SIGSTOP);
++        }
+         if(end==BLOCKS)break;
+-        if(child && collect(child,WNOHANG))child=0;
++        if(child && collect(child,WNOHANG)){
++            sample_usage(0);
++            child=0;
++        }
++        if(child && !adaptive && end-first==FIXED){
++            t=ns();
++            collect(child,0);
++            m->foreground+=ns()-t;
++            sample_usage(0);
++            child=0;
++        }
+         if(child)continue;
+         uint64_t interval=0,p99=0;
+         if(adaptive){
+@@ -140,10 +166,12 @@
+             if(stamp+p99>=m->start+budget){m->guard++;continue;}
+         }else if(end-first<FIXED)continue;
+         m->active=ns();
+-        if(adaptive){
++        if(asynchronous){
++            sample_usage(1);
+             child=fork();
+             if(child<0)die("writer fork");
+             if(!child){pin(1);persist(first,end-first,buf,1);_exit(0);}
++            m->forks++;
+         }else persist(first,end-first,buf,0);
+         first=end;
+         last=ns();
+@@ -151,17 +179,19 @@
+         m->active=0;
+     }
+     t=ns();
+-    if(child)collect(child,0);
++    if(child){collect(child,0);sample_usage(0);}
+     if(first<BLOCKS)persist(first,BLOCKS-first,buf,0);
+     m->foreground+=ns()-t;
+     free(buf);
+ }
+ int main(int argc,char **argv){
+-    if(argc!=5){fprintf(stderr,"bench fixed_sync|adaptive_young_cow calendar bytes directory\n");return 2;}
+-    adaptive=!strcmp(argv[1],"adaptive_young_cow");
+-    if(!adaptive&&strcmp(argv[1],"fixed_sync"))return 2;
++    if(argc!=5){fprintf(stderr,"bench POLICY calendar bytes directory\n");return 2;}
++    adaptive=!strcmp(argv[1],"adaptive_sync")||!strcmp(argv[1],"adaptive_async");
++    asynchronous=!strcmp(argv[1],"fixed_async")||!strcmp(argv[1],"adaptive_async");
++    if(!adaptive && !asynchronous && strcmp(argv[1],"fixed_sync"))return 2;
+     calendar=atoi(argv[2]);bytes=(size_t)atol(argv[3]);
+-    if(calendar<0||calendar>3||(bytes!=4096&&bytes!=65536&&bytes!=262144&&bytes!=1048576))return 2;
++    if(calendar<0||calendar>3||(bytes!=4096&&bytes!=65536&&bytes!=131072&&bytes!=163840&&
++       bytes!=196608&&bytes!=262144&&bytes!=1048576))return 2;
+     if(chdir(argv[4]) || prctl(PR_SET_CHILD_SUBREAPER,1))die("setup");
+     dirfd=open(".",O_DIRECTORY|O_RDONLY);if(dirfd<0)die("directory");
+     m=mmap(NULL,sizeof(*m),PROT_READ|PROT_WRITE,MAP_SHARED|MAP_ANONYMOUS,-1,0);
+@@ -185,7 +215,8 @@
+     }
+     uint64_t wall=ns()-m->start;
+     if(recover(1)!=BLOCKS || kills[calendar][fault])die("incomplete");
+-    printf("{\"wall_ns\":%"PRIu64",\"fg_ns\":%"PRIu64",\"recover_ns\":%"PRIu64",\"compute_ns\":%"PRIu64
++    printf("{\"minor\":%ld,\"major\":%ld,\"forks\":%d,",m->minor,m->major,m->forks);
++    printf("\"wall_ns\":%"PRIu64",\"fg_ns\":%"PRIu64",\"recover_ns\":%"PRIu64",\"compute_ns\":%"PRIu64
+            ",\"probe_ns\":%"PRIu64",\"validated\":%d,\"computed\":%d,\"guard_skips\":%d,\"lost\":[",
+            wall,m->foreground,m->recovery,m->compute,m->probe,BLOCKS,m->done,m->guard);
+     for(int i=0;i<fault;i++)printf("%s%d",i?",":"",m->lost[i]);
