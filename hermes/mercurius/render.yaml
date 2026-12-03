@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: hermes-mercurius-lab
+    runtime: node
+    region: virginia
+    plan: free
+    rootDir: hermes/mercurius
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: node report-server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: '24.22.3'
+      - key: HERMES_DATABASE_URL
+        fromDatabase:
+          name: hermes-mercurius-pg
+          property: connectionString
+
+databases:
+  - name: hermes-mercurius-pg
+    plan: free
+    region: virginia
+    postgresMajorVersion: '17'
+    ipAllowList: []
