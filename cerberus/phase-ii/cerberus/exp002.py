@@ -15,11 +15,9 @@ import os
 from pathlib import Path
 import platform
 import random
-import resource
 import shutil
 import socket
 import sqlite3
-import statistics
 import tempfile
 import threading
 import time
@@ -216,7 +214,7 @@ def run_trial(*, policy, size_mib, steps, repeat, seed, step_seconds=60,
         raise ValueError("size_mib and steps exceed experimental caps")
     if not 1 <= retention <= 10 or step_seconds < 1:
         raise ValueError("invalid retention or virtual step")
-    if assumed_rebuild_ms_per_revision < 0:
+    if not math.isfinite(assumed_rebuild_ms_per_revision) or assumed_rebuild_ms_per_revision < 0:
         raise ValueError("rebuild scenario cost must be nonnegative")
 
     with tempfile.TemporaryDirectory(prefix="limiar-cerberus-002-") as temp:
@@ -334,7 +332,8 @@ def run_trial(*, policy, size_mib, steps, repeat, seed, step_seconds=60,
             "snapshot_bytes_retained": retained_bytes,
             "snapshot_work_wall_ms": round(cumulative_backup_ms, 4),
             "snapshot_work_cpu_ms": round(cumulative_backup_cpu_ms, 4),
-            "apply_p95_ms": percentile(apply_ms, 95),
+            "apply_samples": len(apply_ms),
+            "apply_p95_ms": percentile(apply_ms, 95) if len(apply_ms) >= 20 else None,
             "workload_wall_ms": round(
                 (workload_finished-started)/1_000_000, 4
             ),
@@ -474,8 +473,8 @@ def main(argv=None):
             tuple(args.policies.split(",")) if args.policies is not None else POLICIES
         )
         report = run_campaign(
-            sizes=sizes, steps=args.steps or profile["steps"],
-            repetitions=args.repetitions or profile["repetitions"],
+            sizes=sizes, steps=args.steps if args.steps is not None else profile["steps"],
+            repetitions=args.repetitions if args.repetitions is not None else profile["repetitions"],
             policies=strategies, seed=args.seed,
             probe_interval_ms=args.probe_interval_ms,
             assumed_rebuild_ms_per_revision=args.assumed_rebuild_ms_per_revision,
