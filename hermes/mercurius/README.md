@@ -52,3 +52,42 @@ não recebe documentos ou permite disparar testes via API. `/healthz` indica
 que o processo web está em execução, não que o experimento passou.
 A instância gratuita do PostgreSQL tem validade limitada; o material para
 reprodução continua no GitHub.
+
+## Lote sintético com oráculo Go
+
+Com Node.js 24 e Go 1.24 disponíveis:
+
+```sh
+npm ci
+npm run build
+node batch.mts 2301 1000 > batch-2301.json
+```
+
+O runner TypeScript executa a classe ABAP transpilada pelo mesmo caminho
+do piloto. O oráculo Go calcula os códigos esperados para cada documento
+e qualquer diferença encerra a CLI com erro. Para C03, este incremento
+verifica somente valores inteiros em centavos, incluindo zero líquido e
+o limite de 32 bits. Arredondamento decimal e tributos ficam fora desta rodada.
+
+C04 verifica duplicatas e mutações da chave contra o snapshot persistido.
+O conflito é retornado ao chamador e o snapshot permanece igual. Em C06,
+uma exceção após gravar o resultado dentro da transação deixa apenas a
+recepção gravada. Uma nova tentativa consolida o mesmo documento. C07
+reutiliza o piloto com SIGKILL. C12 compara a evidência de duas execuções
+da mesma seed e exige que o hash do estado final mude com outra seed.
+
+Tempo, throughput e percentis medem o trecho sequencial de recepção e
+consolidação do lote. A latência inclui os dois commits por documento.
+O RSS é o pico do processo Node até o fim das verificações do lote,
+em KiB no Linux. O oráculo Go, a geração de massa, a verificação de
+invariantes e o piloto de recuperação ficam fora da janela de throughput.
+As medições ficam fora do hash determinístico. O relatório soma
+dois documentos adicionais, usados em C05 e C06, nas contagens do estado final.
+
+[Relatório da execução local](results/batch-2301.md)
+
+C05 libera dois processos para disputar a mesma chave no mesmo arquivo SQLite.
+A evidência local usa o runtime do transpiler e transações SQLite em WAL
+com sincronização FULL. A execução nativa no SAP precisaria validar tipos
+ABAP, Open SQL, limites da unidade lógica de trabalho, bloqueios e recuperação
+em HANA. O caminho PostgreSQL permanece no teste de paridade do piloto.

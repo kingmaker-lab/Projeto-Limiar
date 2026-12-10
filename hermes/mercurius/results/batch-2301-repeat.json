@@ -1,0 +1,134 @@
+{
+  "experiment": "HERMES-EXP-001 / Mercurius batch",
+  "status": "PASS",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "Intel(R) Celeron(R) N4020 CPU @ 1.10GHz",
+    "sqlite": "3.54.1"
+  },
+  "measurements": {
+    "elapsedMs": 1560.666105,
+    "documentsPerSecond": 640.7520460630494,
+    "p50Ms": 0.39049900000009075,
+    "p95Ms": 9.096023999999943,
+    "p99Ms": 19.171268000000055,
+    "peakRssKiB": 105536
+  },
+  "evidence": {
+    "seed": "2301",
+    "count": 1000,
+    "cases": {
+      "C01_valid": "PASS",
+      "C04_duplicate_and_key_conflict": "PASS",
+      "C07_sigkill_and_resume": "PASS",
+      "control_divergent_document": "PASS",
+      "C05_two_workers_one_key": "PASS",
+      "C06_exception_rollback": "PASS",
+      "batch_oracle_parity": "PASS",
+      "batch_reopen_invariants": "PASS"
+    },
+    "outcomes": {
+      "INVALID_AMOUNTS": 100,
+      "NET_MISMATCH": 100,
+      "OK": 700,
+      "UNKNOWN_KIND": 100
+    },
+    "invariants": {
+      "journal": 1002,
+      "results": 1002,
+      "audit": 2004,
+      "pending": 0,
+      "oracleMismatches": 0
+    },
+    "contention": {
+      "receipts": [
+        "DUPLICATE",
+        "RECEIVED"
+      ],
+      "outcomes": [
+        "ALREADY_FINALIZED",
+        "OK"
+      ]
+    },
+    "final_sha256": "41479d31d7c2bae62e8af9c710d8cb8942cc15fbcea6725a5970a5abca4ad62e",
+    "recovery": {
+      "sha256": "8bf578baff9675ab7a9320d1021487e62f69c07283cd5c4eb3aa5b3dfb713dd6",
+      "afterCrash": {
+        "journal": [
+          {
+            "id": "SYN-2301-CRASH",
+            "fingerprint": "9dcdaee4e9ff91a2ffdb11cc5a8be9abdd5895b6d15e09f523603e66450b100f",
+            "state": "RECEIVED"
+          },
+          {
+            "id": "SYN-2301-INVALID",
+            "fingerprint": "a5cb581cc785d7e174e0056d3d62f0eb8e2939e24105174568a9fc4b1716c63c",
+            "state": "REJECTED"
+          },
+          {
+            "id": "SYN-2301-VALID",
+            "fingerprint": "3e49a028f45ebaa2bf8281cfbc961682b5e377df7523270ee0ab50520269affa",
+            "state": "ACCEPTED"
+          }
+        ],
+        "results": [
+          {
+            "id": "SYN-2301-INVALID",
+            "code": "NET_MISMATCH"
+          },
+          {
+            "id": "SYN-2301-VALID",
+            "code": "OK"
+          }
+        ],
+        "audit": [
+          {
+            "id": "SYN-2301-CRASH",
+            "stage": 1,
+            "event": "RECEIVED"
+          },
+          {
+            "id": "SYN-2301-INVALID",
+            "stage": 1,
+            "event": "RECEIVED"
+          },
+          {
+            "id": "SYN-2301-INVALID",
+            "stage": 2,
+            "event": "REJECTED"
+          },
+          {
+            "id": "SYN-2301-VALID",
+            "stage": 1,
+            "event": "RECEIVED"
+          },
+          {
+            "id": "SYN-2301-VALID",
+            "stage": 2,
+            "event": "ACCEPTED"
+          }
+        ]
+      },
+      "afterRollback": {
+        "journal": [
+          {
+            "id": "SYN-2301-ROLLBACK",
+            "fingerprint": "5c0f7e84d9c4c1fec6420066e769dd45fbcdb933e568f350d28456857e3fd4a3",
+            "state": "RECEIVED"
+          }
+        ],
+        "results": [],
+        "audit": [
+          {
+            "id": "SYN-2301-ROLLBACK",
+            "stage": 1,
+            "event": "RECEIVED"
+          }
+        ]
+      }
+    }
+  },
+  "evidence_sha256": "7ba761159f797d552c3a98b0c500871092390b0387246bac56e78559ac1d32f5"
+}
