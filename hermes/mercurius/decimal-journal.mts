@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { digest, processDocument, receive, snapshot } from './mercurius.mjs';
 import { hardCrash } from './pilot.mjs';
 import { ddl, openDatabase } from './storage.mjs';
+
+const [engine = "sqlite", ...extraArgs] = process.argv.slice(2);
+assert(extraArgs.length === 0 && ["sqlite", "postgres"].includes(engine), "Expected sqlite or postgres");
+if (engine === "postgres") assert(process.env.HERMES_DATABASE_URL, "Set HERMES_DATABASE_URL");
 
 const cases = Array.from({ length: 1001 }, (_, i) => ({
   gross: '1.' + String(i).padStart(4, '0'),
@@ -19,12 +24,16 @@ const nets: string[] = JSON.parse(execFileSync('go',
 assert.equal(nets.length, cases.length);
 
 const dir = await mkdtemp(join(tmpdir(), 'mercurius-decimal-'));
-const options = { engine: 'sqlite', file: join(dir, 'journal.db') };
+const options = { engine, file: join(dir, 'journal.db'), schema: 'hermes_' + randomBytes(8).toString('hex') };
 let db;
+let created = false;
 try {
-  db = await openDatabase(options);
+  db = await openDatabase({ ...options, create: true });
+  created = true;
   await db.exec(ddl);
-  const sqlite = (await db.rows('SELECT sqlite_version() AS version'))[0].version;
+  const versionQuery = engine === 'sqlite' ? 'SELECT sqlite_version() AS version' : 'SHOW server_version_num';
+  const [version] = await db.rows(versionQuery);
+  if (engine === 'postgres') assert.match(version.server_version_num, /^17[0-9]{4}$/);
   // Seed the original on-disk payload and audit shape before invoking the current API.
   const legacyFinal = '{"id":"SYN-OLD-FINAL","kind":"NFE","gross":1234,"discount":34,"declaredNet":1200}';
   const legacyPending = '{"id":"SYN-OLD-PENDING","kind":"CTE","gross":1234,"discount":34,"declaredNet":1200}';
@@ -117,8 +126,15 @@ try {
     examples: checks.filter(check => /^(SYN-DEC-(49|50|51|1001|1002)-)/.test(check.id)),
     final_sha256: digest(final),
   };
-  console.log(JSON.stringify({ scenario: 'C03 persisted parity', status: 'PASS', environment: { node: process.version, sqlite },
+  console.log(JSON.stringify({ scenario: 'C03 persisted parity', status: 'PASS', environment: { node: process.version, engine, ...version },
     evidence, evidence_sha256: digest(evidence) }, null, 2));
 } finally {
-  try { await db?.close(); } finally { await rm(dir, { recursive: true, force: true }); }
+  try {
+    if (engine === "postgres" && created) {
+      db ??= await openDatabase(options);
+      await db.drop();
+    }
+  } finally {
+    try { await db?.close(); } finally { await rm(dir, { recursive: true, force: true }); }
+  }
 }

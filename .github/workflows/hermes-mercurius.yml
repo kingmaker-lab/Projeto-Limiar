@@ -79,11 +79,23 @@ jobs:
           node c03.mts > c03-decimal.json
           node c03.mts > c03-decimal-repeat.json
           cmp c03-decimal.json c03-decimal-repeat.json
-      - name: Verify C03 in a mixed SQLite journal
+      - name: Verify C03 in mixed SQLite and PostgreSQL 17 journals
+        env:
+          HERMES_DATABASE_URL: 'postgresql://hermes:hermes-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/mercurius'
         run: |
           node decimal-journal.mts > c03-journal.json
           node decimal-journal.mts > c03-journal-repeat.json
           cmp c03-journal.json c03-journal-repeat.json
+          node decimal-journal.mts postgres > c03-journal-postgres.json
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          const read = file => JSON.parse(readFileSync(file, 'utf8'));
+          const sqlite = read('c03-journal.json');
+          const postgres = read('c03-journal-postgres.json');
+          assert.deepEqual(sqlite.evidence, postgres.evidence);
+          assert.equal(sqlite.evidence_sha256, postgres.evidence_sha256);
+          JS
       - name: Upload batch reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
