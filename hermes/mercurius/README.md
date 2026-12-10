@@ -156,3 +156,13 @@ servidor depois que o trabalhador confirma o INSERT ainda sem commit,
 reinicia o mesmo contêiner e confere o journal, os resultados e a auditoria.
 O contêiner e seu volume de teste são removidos ao terminar.
 [Relatório e evidência](results/c03-server-recovery.md)
+
+### C03 após perda do volume PostgreSQL
+
+Com Docker disponível, execute `npm run build` e depois
+`node postgres-backup-restore.mjs`. O runner cria dois volumes
+descartáveis com nomes aleatórios. Faz um backup lógico do esquema Hermes
+com `pg_dump`, remove o volume de origem e restaura o backup em um
+cluster novo com `pg_restore`. A evidência registra o tamanho e SHA-256
+do backup, além dos snapshots antes da perda, após restaurar e após retomar.
+[Relatório e evidência](results/c03-backup-restore.md)

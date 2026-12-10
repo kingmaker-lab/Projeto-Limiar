@@ -1,0 +1,191 @@
+{
+  "status": "PASS",
+  "postgresVersionNum": "170012",
+  "backupBytes": 5661,
+  "backupSha256": "0ac94256b2c26f20b20eb43de1717674a8c1447642134aa3a1d6c99bddf76838",
+  "evidence": {
+    "sourceVolumeRemoved": true,
+    "freshCluster": true,
+    "postBackupCommitAbsent": true,
+    "payloadsPreserved": true,
+    "atBackup": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "fingerprint": "969b683b978c9014d6f5dde364879049291e763f8aead7f81c7a0d3b1cbadf21",
+          "state": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "code": "NET_MISMATCH"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 2,
+          "event": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "restored": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "fingerprint": "969b683b978c9014d6f5dde364879049291e763f8aead7f81c7a0d3b1cbadf21",
+          "state": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "code": "NET_MISMATCH"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 2,
+          "event": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "final": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "ACCEPTED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "fingerprint": "969b683b978c9014d6f5dde364879049291e763f8aead7f81c7a0d3b1cbadf21",
+          "state": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-DECIMAL",
+          "code": "OK"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "code": "NET_MISMATCH"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 2,
+          "event": "ACCEPTED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL-FINAL",
+          "stage": 2,
+          "event": "REJECTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "replay": "ALREADY_FINALIZED"
+  },
+  "evidence_sha256": "4cf2bf93067ee0cb2ea5cc4b95c33d199c37fb2915acda85035e5cf406e65d88"
+}
