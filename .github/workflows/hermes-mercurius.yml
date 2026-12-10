@@ -96,6 +96,8 @@ jobs:
           assert.deepEqual(sqlite.evidence, postgres.evidence);
           assert.equal(sqlite.evidence_sha256, postgres.evidence_sha256);
           JS
+      - name: Verify C03 after abrupt PostgreSQL server stop
+        run: node postgres-server-recovery.mjs > c03-server-recovery.json
       - name: Upload batch reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -104,4 +106,5 @@ jobs:
             hermes/mercurius/batch-*.json
             hermes/mercurius/c03-decimal*.json
             hermes/mercurius/c03-journal*.json
+            hermes/mercurius/c03-server-recovery.json
           if-no-files-found: error

@@ -1,0 +1,132 @@
+{
+  "status": "PASS",
+  "server_version_num": "170012",
+  "evidence": {
+    "serverExitCode": 137,
+    "postmasterRestarted": true,
+    "synchronousCommit": "on",
+    "fsync": "on",
+    "beforeCrash": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "afterCrash": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "final": {
+      "journal": [
+        {
+          "id": "SYN-DECIMAL",
+          "fingerprint": "8ff422d410564a69c53fd08758387c38a73c495a623062a0d47d05daa45c6ab5",
+          "state": "ACCEPTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "fingerprint": "890715bc277b7804443066eada8ebb76945485a9407ed20f0d0e749045e2dfeb",
+          "state": "ACCEPTED"
+        }
+      ],
+      "results": [
+        {
+          "id": "SYN-DECIMAL",
+          "code": "OK"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "code": "OK"
+        }
+      ],
+      "audit": [
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-DECIMAL",
+          "stage": 2,
+          "event": "ACCEPTED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 1,
+          "event": "RECEIVED"
+        },
+        {
+          "id": "SYN-LEGACY",
+          "stage": 2,
+          "event": "ACCEPTED"
+        }
+      ]
+    },
+    "replay": "ALREADY_FINALIZED"
+  },
+  "evidence_sha256": "66292c989a3560341d8fe924da3787dca91f69f45a760679e7b65c5e277272a2"
+}
