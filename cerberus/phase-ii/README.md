@@ -4,6 +4,23 @@ Serviço local de controle de configuração operado por CLI. AEGIS valida e aut
 
 Este primeiro incremento controla uma política com `maintenance` e `max_connections`. O comando `status` publica o estado efetivo em JSON. O comando `serve` aplica a política a sessões TCP reais em `127.0.0.1`.
 
+## Novo experimento de recuperação: EXP-CER-II-001
+
+Esta extensão preserva o contrato de AEGIS, ATLAS e PHOENIX, mas acrescenta **backup consistente, verificação e recuperação após perda do arquivo SQLite**.
+
+O módulo de snapshot utiliza a API nativa de backup do SQLite e armazena um pacote com o banco, manifesto SHA-256 e HMAC de domínio separado. A operação de verificação compara uma âncora armazenada em diretório separado com o histórico ativo, detectando reversão do banco para geração anterior quando o checkpoint permanece íntegro.
+
+Com uma chave e banco já inicializados, use a partir da pasta phase-ii:
+
+    python3 -m cerberus.snapshot --key operator.key --db state.sqlite create checkpoint-001
+    python3 -m cerberus.snapshot --key operator.key --db state.sqlite verify checkpoint-001
+    python3 -m cerberus.snapshot --key operator.key --db state.sqlite anchor checkpoint-001
+    python3 -m cerberus.snapshot --key operator.key --db state.sqlite recover checkpoint-001 recovered.sqlite
+
+O arquivo recuperado sempre é gravado em caminho **novo**, sem sobrescrever o banco ativo. O checkpoint deve ser armazenado em outra fronteira de escrita e com permissões restritas. A recuperação funcional não substitui backup remoto, armazenamento imutável ou identidade de operador separada.
+
+Veja [protocolo experimental](docs/experiment-001-snapshot.md) e [ADR 003](docs/adr/003-snapshot-ancora.md). RPO/RTO sob carga e hardware N4020 continuam **a medir**.
+
 ## Executar no Debian
 
 Requer Python 3 e seu módulo SQLite. Validado no Debian 13 com Python 3.13, sem dependências Python externas e sem serviços de rede. Execute da raiz do projeto.
@@ -44,5 +61,7 @@ Para iniciar o consumidor, execute `python3 -m cerberus --key operator.key --db 
 - [Backlog e critérios de aceite](docs/backlog.md)
 - [Histórico e integração GitHub](docs/history.md)
 - [Evidência local](docs/verification.md)
+- [Novo experimento de snapshot e recuperação](docs/experiment-001-snapshot.md)
+- [ADR 003 · Snapshot, recuperação e âncora](docs/adr/003-snapshot-ancora.md)
 - [Modelos executáveis em Assembly, Java e Pascal](models/README.md)
 

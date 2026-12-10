@@ -1,0 +1,33 @@
+name: LIMIAR - CERBERUS Fase II snapshot recovery
+
+on:
+  pull_request:
+    paths:
+      - "cerberus/phase-ii/**"
+      - ".github/workflows/cerberus-limiar-snapshot.yml"
+  push:
+    branches: [main]
+    paths:
+      - "cerberus/phase-ii/**"
+      - ".github/workflows/cerberus-limiar-snapshot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-recovery:
+    name: SQLite/HMAC and recovery regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cerberus/phase-ii
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verify modules compile
+        run: python3 -m compileall -q cerberus tests
+      - name: Test existing service and recovery (stdlib only)
+        run: python3 -m unittest discover -s tests -v

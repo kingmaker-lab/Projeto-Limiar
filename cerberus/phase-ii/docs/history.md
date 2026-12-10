@@ -10,3 +10,7 @@ A primeira publicação da Fase II foi preparada em [The Workshop · PR #56](htt
 | [CERBERUS 04 · v0.5](https://github.com/kingmaker-lab/The-Workshop./commit/18658a4e7260a25e9124f1f40ac3be64ffc4682b) | Aggregate Schedule, estratégia, porta load/commit e adaptadores de comunicação. O portal mantém contratos GET/HEAD. | Definir responsabilidades de validação, persistência e recuperação para uma mesma revisão. O código e as rotas do legado são preservados no repositório. |
 
 Os experimentos registraram abordagens de arquitetura distintas. A FASE II tem um único contrato executável com revisão autenticada, geração esperada e admissão de sessões no consumidor. O Worker publica apenas o relatório da execução local.
+
+## 10/12/2026 · Pesquisa de continuidade no Limiar
+
+O EXP-CER-II-001 evolui a Fase II com snapshot SQLite consistente e manifesto HMAC, recuperação em caminho novo e verificação de âncora histórica. Mantém os componentes AEGIS/ATLAS/PHOENIX e não migra ou modifica o Worker CERBERUS do Workshop. A hipótese de recuperação é testada localmente antes de qualquer proposta de deploy adicional. Veja experiment-001-snapshot.md e ADR 003.
