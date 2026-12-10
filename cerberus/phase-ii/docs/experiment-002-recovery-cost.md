@@ -65,7 +65,17 @@ Personalização (sempre usar diretório de saída que ainda não existe):
 
 Flags --assumed-rebuild-ms-per-revision e --probe-interval-ms controlam respectivamente o cenário da política adaptativa e a frequência de sondagem do TCP.
 
-Arquivos criados: results.json (observações e ambiente) e trials.csv (linhas por braço e repetição), com cabeçalhos e schema_version 1. A saída contém CPU, arquitetura, versões Python e SQLite. Não misturar CI com hardware-alvo; nenhum valor de CI estabelece RTO ou overhead do N4020.
+Arquivos criados: results.json (observações e ambiente) e trials.csv (linhas por braço e repetição), com cabeçalhos e schema_version 1.
+
+### Interpretação pareada e não causal
+
+Depois de obter resultados de uma campanha:
+
+    python3 -m cerberus.exp002_analysis ./results-pilot-001/results.json --output-dir ./analysis-pilot-001
+
+O analisador gera analysis.json, summary.csv e contrasts.csv. Agrupa políticas por tamanho físico e emparelha revisões somente pela mesma repetição. Relata medianas e diferenças adaptativa versus fixed-5m, inclusive o aumento ou redução do RPO. Só calcula intervalo bootstrap percentil de 95% quando existem pelo menos 10 pares úteis; amostras menores retornam null. O bootstrap é descritivo e não corrige interferência por temperatura, carga externa ou falhas de aleatorização.
+
+O baseline sem backup continua com RPO/RTO ausentes. Comparações de CPU/tempo são proxies técnicos, não um custo monetário ou uma prova de causalidade. A saída contém CPU, arquitetura, versões Python e SQLite. Não misturar CI com hardware-alvo; nenhum valor de CI estabelece RTO ou overhead do N4020.
 
 ## Critérios de interpretação
 
