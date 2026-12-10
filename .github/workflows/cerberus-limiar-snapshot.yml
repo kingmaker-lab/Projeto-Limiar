@@ -31,3 +31,12 @@ jobs:
         run: python3 -m compileall -q cerberus tests
       - name: Test existing service and recovery (stdlib only)
         run: python3 -m unittest discover -s tests -v
+      - name: EXP-CER-II-002 smoke campaign, synthetic CI only
+        run: |
+          python3 -m cerberus.exp002 --profile smoke --steps 8 --output-dir "$RUNNER_TEMP/cerberus-exp002-smoke" > "$RUNNER_TEMP/cerberus-exp002-smoke-stdout.json"
+      - name: Upload synthetic evidence (not N4020 measurements)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cerberus-exp002-ci-smoke
+          path: ${{ runner.temp }}/cerberus-exp002-smoke/
+          retention-days: 14
