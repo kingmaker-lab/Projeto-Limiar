@@ -1,0 +1,105 @@
+"""Deterministic EXP-002 post-processing tests; no performance assertions."""
+from pathlib import Path
+import json
+import tempfile
+import unittest
+
+from cerberus import exp002_analysis as analysis
+
+
+def synthetic_row(repeat, policy, *, size=1):
+    costs = {"fixed-5m": 10, "adaptive": 8, "baseline": 0}
+    protected = policy != "baseline"
+    return {
+        "size_mib_requested": size,
+        "repeat": repeat,
+        "policy": policy,
+        "rpo_budget_met": protected,
+        "service_probe_errors": 0,
+        "snapshot_work_cpu_ms": costs[policy] + repeat,
+        "snapshot_work_wall_ms": costs[policy] + repeat + 1,
+        "snapshot_bytes_generated": costs[policy] * 1000,
+        "process_write_bytes_delta": 3000 + 10 * costs[policy],
+        "service_probe_p95_ms": 1.5 if protected else None,
+        "service_probe_p99_ms": None,
+        "rpo_revisions": 0 if policy == "fixed-5m" else (
+            1 if protected else None
+        ),
+        "rto_proxy_ms": 10 if policy == "fixed-5m" else (
+            11 if protected else None
+        ),
+    }
+
+
+def report(reps=3):
+    return {
+        "schema_version": 1,
+        "experiment": "EXP-CER-II-002",
+        "design": {"repetitions": reps},
+        "environment": {"cpu_model": "SYNTHETIC TEST, NOT MEASURED"},
+        "observations": [
+            synthetic_row(i, policy)
+            for i in range(reps) for policy in
+            ("adaptive", "fixed-5m", "baseline")
+        ],
+    }
+
+
+class Exp002AnalysisTests(unittest.TestCase):
+    def test_paired_delta_is_by_same_repetition_not_row_order(self):
+        result = analysis.analyze(report(3))
+        self.assertEqual(len(result["summaries"]), 3)
+        adaptive = next(x for x in result["paired_contrasts"]
+                        if x["policy"] == "adaptive")
+        self.assertEqual(adaptive["matched_repetitions"], 3)
+        self.assertEqual(adaptive["snapshot_work_cpu_ms_delta_median"], -2)
+        self.assertEqual(adaptive["rpo_revisions_delta_median"], 1)
+        self.assertIsNone(adaptive["snapshot_work_cpu_ms_delta_ci95"])
+        self.assertEqual(adaptive["service_probe_p99_ms_paired_samples"], 0)
+
+    def test_unrecoverable_baseline_is_not_rto_zero(self):
+        rows = analysis.analyze(report(3))["summaries"]
+        baseline = next(x for x in rows if x["policy"] == "baseline")
+        self.assertFalse(baseline["rpo_budget_passed_all"])
+        self.assertIsNone(baseline["rto_proxy_ms_median"])
+        self.assertEqual(baseline["rto_proxy_ms_samples"], 0)
+
+    def test_uncertainty_only_after_at_least_ten_pairs(self):
+        result = analysis.analyze(report(10))
+        adaptive = next(x for x in result["paired_contrasts"]
+                        if x["policy"] == "adaptive")
+        self.assertEqual(adaptive["snapshot_work_cpu_ms_delta_ci95"], [-2, -2])
+
+    def test_duplicate_trial_refused(self):
+        source = report(1)
+        source["observations"].append(source["observations"][0].copy())
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            analysis.analyze(source)
+
+    def test_missing_or_nonfinite_metric_refused(self):
+        source = report(1)
+        source["observations"][0]["snapshot_work_wall_ms"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "numeric"):
+            analysis.analyze(source)
+        source = report(1)
+        source["observations"][0].pop("rpo_budget_met")
+        with self.assertRaisesRegex(ValueError, "status"):
+            analysis.analyze(source)
+
+    def test_export_creates_new_directory_and_preserves_schema(self):
+        result = analysis.analyze(report(2))
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "analysis"
+            analysis.write_analysis(result, dest)
+            self.assertEqual(
+                json.loads((dest / "analysis.json").read_text())["schema_version"],
+                1,
+            )
+            self.assertTrue((dest / "summary.csv").exists())
+            self.assertTrue((dest / "contrasts.csv").exists())
+            with self.assertRaises(FileExistsError):
+                analysis.write_analysis(result, dest)
+
+
+if __name__ == "__main__":
+    unittest.main()
