@@ -1,4 +1,5 @@
 """CERBERUS Fase II snapshots: offline failure and recovery experiments."""
+from contextlib import closing
 import hashlib
 import json
 import os
@@ -85,7 +86,7 @@ class SnapshotRecoveryTests(unittest.TestCase):
     def test_snapshot_hash_detects_tampering_even_if_active_row_is_valid(self):
         self.apply(0)
         self.snapshot_at(1)
-        with sqlite3.connect(self.anchor / "snapshot.sqlite") as conn:
+        with closing(sqlite3.connect(self.anchor / "snapshot.sqlite")) as conn, conn:
             conn.execute("UPDATE revisions SET policy=? WHERE generation=0",
                          ('{"maintenance":true,"max_connections":1}',))
         with self.assertRaisesRegex(core.Rejected, "digest"):
@@ -102,7 +103,7 @@ class SnapshotRecoveryTests(unittest.TestCase):
 
     def test_corrupted_history_prevents_backup(self):
         self.apply(0)
-        with sqlite3.connect(self.db) as conn:
+        with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.execute("UPDATE revisions SET mac=? WHERE generation=0",
                          ("0" * 64,))
         with self.assertRaisesRegex(core.Rejected, "integridade"):
@@ -140,6 +141,21 @@ class SnapshotRecoveryTests(unittest.TestCase):
         restored = self.root / "restored.sqlite"
         snapshot.recover_snapshot(self.anchor, self.key, restored)
         self.assertEqual(stat.S_IMODE(restored.stat().st_mode), 0o600)
+
+    def test_wrong_key_and_incomplete_package_fail_closed(self):
+        self.snapshot_at(0)
+        with self.assertRaisesRegex(core.Rejected, "autenticação"):
+            snapshot.verify_snapshot(self.anchor, os.urandom(32))
+        (self.anchor / "manifest.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            snapshot.verify_snapshot(self.anchor, self.key)
+
+    @unittest.skipUnless(os.name == "posix", "symlink behavior is Unix-specific")
+    def test_dangling_symlink_is_never_replaced_as_snapshot_destination(self):
+        self.anchor.symlink_to(self.root / "nonexistent")
+        with self.assertRaisesRegex(core.Rejected, "já existe"):
+            snapshot.create_snapshot(self.db, self.key, self.anchor)
+        self.assertTrue(self.anchor.is_symlink())
 
     def test_cli_create_verify_anchor_recover(self):
         command = [sys.executable, "-m", "cerberus.snapshot",
