@@ -1,0 +1,157 @@
+{
+  "scenario": "C03 persisted parity",
+  "status": "PASS",
+  "environment": {
+    "node": "v24.24.0",
+    "engine": "sqlite",
+    "version": "3.54.1"
+  },
+  "evidence": {
+    "oracleInputs": 1003,
+    "checkedDocuments": 3009,
+    "acceptedAtOracleNet": 1003,
+    "rejectedAdjacentDeclarations": 2006,
+    "mismatches": 0,
+    "journal": 3014,
+    "results": 3014,
+    "audit": 6028,
+    "legacy": {
+      "finalizedPreserved": true,
+      "pendingResumed": true,
+      "originalPayloadsPreserved": true
+    },
+    "idempotency": {
+      "normalizedReplay": "DUPLICATE",
+      "changedAmount": "KEY_CONFLICT",
+      "changedVersion": "KEY_CONFLICT"
+    },
+    "crash": {
+      "partialResultRolledBack": true,
+      "resumedCode": "OK"
+    },
+    "examples": [
+      {
+        "id": "SYN-DEC-49-0",
+        "gross": "1.0049",
+        "discount": "1.0000",
+        "oracleNet": "0.00",
+        "declaredNet": -1,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-49-1",
+        "gross": "1.0049",
+        "discount": "1.0000",
+        "oracleNet": "0.00",
+        "declaredNet": 0,
+        "expected": "OK"
+      },
+      {
+        "id": "SYN-DEC-49-2",
+        "gross": "1.0049",
+        "discount": "1.0000",
+        "oracleNet": "0.00",
+        "declaredNet": 1,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-50-0",
+        "gross": "1.0050",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 0,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-50-1",
+        "gross": "1.0050",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 1,
+        "expected": "OK"
+      },
+      {
+        "id": "SYN-DEC-50-2",
+        "gross": "1.0050",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 2,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-51-0",
+        "gross": "1.0051",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 0,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-51-1",
+        "gross": "1.0051",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 1,
+        "expected": "OK"
+      },
+      {
+        "id": "SYN-DEC-51-2",
+        "gross": "1.0051",
+        "discount": "1.0000",
+        "oracleNet": "0.01",
+        "declaredNet": 2,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-1001-0",
+        "gross": "9.9950",
+        "discount": "0",
+        "oracleNet": "10.00",
+        "declaredNet": 999,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-1001-1",
+        "gross": "9.9950",
+        "discount": "0",
+        "oracleNet": "10.00",
+        "declaredNet": 1000,
+        "expected": "OK"
+      },
+      {
+        "id": "SYN-DEC-1001-2",
+        "gross": "9.9950",
+        "discount": "0",
+        "oracleNet": "10.00",
+        "declaredNet": 1001,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-1002-0",
+        "gross": "100000.0000",
+        "discount": "0.0050",
+        "oracleNet": "100000.00",
+        "declaredNet": 9999999,
+        "expected": "NET_MISMATCH"
+      },
+      {
+        "id": "SYN-DEC-1002-1",
+        "gross": "100000.0000",
+        "discount": "0.0050",
+        "oracleNet": "100000.00",
+        "declaredNet": 10000000,
+        "expected": "OK"
+      },
+      {
+        "id": "SYN-DEC-1002-2",
+        "gross": "100000.0000",
+        "discount": "0.0050",
+        "oracleNet": "100000.00",
+        "declaredNet": 10000001,
+        "expected": "NET_MISMATCH"
+      }
+    ],
+    "final_sha256": "b3a79bf7aea0f2096e42f152e2d36115894fa07aba0fc70f6a2acbd75d4dc15e"
+  },
+  "evidence_sha256": "c2a2bcb9317038a3c3d8c361847e33a0440e3b277a050c4526e2eec8b4205fef"
+}

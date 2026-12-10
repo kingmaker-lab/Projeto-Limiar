@@ -132,3 +132,17 @@ node decimal-journal.mts > c03-journal.json
 ```
 
 [Relatório de paridade no journal](results/c03-journal.md)
+
+Para reproduzir no PostgreSQL 17, defina `HERMES_DATABASE_URL` fora do
+repositório, apontando para um banco de laboratório com permissão de
+criar esquema. O runner cria um esquema isolado e remove esse esquema
+ao terminar.
+
+```sh
+node decimal-journal.mts sqlite > c03-journal.json
+node decimal-journal.mts postgres > c03-journal-postgres.json
+```
+
+A CI compara todo o objeto de evidência, incluindo o hash do snapshot
+final, e publica os relatórios por banco. Os metadados de runtime ficam
+fora do hash. [Relatório de paridade entre bancos](results/c03-journal-parity.md)
