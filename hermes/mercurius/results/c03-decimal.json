@@ -1,0 +1,123 @@
+{
+  "scenario": "C03",
+  "status": "PASS",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "go": "go version go1.24.4 linux/amd64"
+  },
+  "evidence": {
+    "rule": "subtract first; round once to cents; ties away from zero",
+    "cases": 2014,
+    "mismatches": 0,
+    "examples": [
+      {
+        "id": "below_positive_half",
+        "gross": "1.0049",
+        "discount": "0",
+        "abap": "1.00",
+        "go": "1.00",
+        "expected": "1.00"
+      },
+      {
+        "id": "positive_half",
+        "gross": "1.0050",
+        "discount": "0",
+        "abap": "1.01",
+        "go": "1.01",
+        "expected": "1.01"
+      },
+      {
+        "id": "above_positive_half",
+        "gross": "1.0051",
+        "discount": "0",
+        "abap": "1.01",
+        "go": "1.01",
+        "expected": "1.01"
+      },
+      {
+        "id": "below_negative_half_magnitude",
+        "gross": "-1.0049",
+        "discount": "0",
+        "abap": "-1.00",
+        "go": "-1.00",
+        "expected": "-1.00"
+      },
+      {
+        "id": "negative_half",
+        "gross": "-1.0050",
+        "discount": "0",
+        "abap": "-1.01",
+        "go": "-1.01",
+        "expected": "-1.01"
+      },
+      {
+        "id": "above_negative_half_magnitude",
+        "gross": "-1.0051",
+        "discount": "0",
+        "abap": "-1.01",
+        "go": "-1.01",
+        "expected": "-1.01"
+      },
+      {
+        "id": "round_only_after_subtraction",
+        "gross": "1.0149",
+        "discount": "0.0050",
+        "abap": "1.01",
+        "go": "1.01",
+        "expected": "1.01"
+      },
+      {
+        "id": "negative_net",
+        "gross": "0",
+        "discount": "0.0050",
+        "abap": "-0.01",
+        "go": "-0.01",
+        "expected": "-0.01"
+      },
+      {
+        "id": "negative_zero",
+        "gross": "0",
+        "discount": "0.0049",
+        "abap": "0.00",
+        "go": "0.00",
+        "expected": "0.00"
+      },
+      {
+        "id": "carry_to_next_unit",
+        "gross": "9.9950",
+        "discount": "0",
+        "abap": "10.00",
+        "go": "10.00",
+        "expected": "10.00"
+      },
+      {
+        "id": "exact_cancellation",
+        "gross": "12.3456",
+        "discount": "12.3456",
+        "abap": "0.00",
+        "go": "0.00",
+        "expected": "0.00"
+      },
+      {
+        "id": "upper_bound_net",
+        "gross": "100000.0000",
+        "discount": "-100000.0000",
+        "abap": "200000.00",
+        "go": "200000.00",
+        "expected": "200000.00"
+      },
+      {
+        "id": "lower_bound_net",
+        "gross": "-100000.0000",
+        "discount": "100000.0000",
+        "abap": "-200000.00",
+        "go": "-200000.00",
+        "expected": "-200000.00"
+      }
+    ],
+    "all_results_sha256": "ef4e64adf0f6bbe2061c370e69524c29d0672146c110ffb7661228a201216854"
+  },
+  "evidence_sha256": "2daa949b01415c8cf6afa870fb20e719d14e6c118ac8fe990b9a80d2b676733d"
+}
