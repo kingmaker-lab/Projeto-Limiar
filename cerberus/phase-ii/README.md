@@ -32,6 +32,10 @@ Executar a partir desta pasta, somente com dados descartáveis:
     python3 -m cerberus.exp002 --profile smoke --output-dir ./results-smoke-001
     python3 -m cerberus.exp002 --profile pilot --output-dir ./results-pilot-001
 
+Depois da coleta, analise os contrastes pareados com:
+
+    python3 -m cerberus.exp002_analysis ./results-pilot-001/results.json --output-dir ./analysis-pilot-001
+
 O perfil full realiza 630 ensaios e muita escrita; comece pelo piloto antes de executá-lo no N4020. Escolha sempre um diretório de saída inexistente. [Metodologia, limites, matriz e comandos](docs/experiment-002-recovery-cost.md) · [ADR 004](docs/adr/004-cadencias-e-custo-de-recuperacao.md).
 
 ## Executar no Debian
