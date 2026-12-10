@@ -11,9 +11,19 @@ O Limiar investiga o que arquiteturas compactas conseguem fazer sob restrições
 | Frente | Pergunta de pesquisa | Onde começar |
 | --- | --- | --- |
 | **ICARUS** · Eficiência computacional | Quanto trabalho pode ser evitado com computação seletiva dentro de um limite de perda de qualidade? | [Seis experimentos do Ciclo I e publicações de ATHENA, GAUSS, ATLAS e OMEGA](pesquisa/README.md) |
-| **CERBERUS Fase II** · Resiliência de software | Como validar, ativar e restaurar configurações preservando a consistência do serviço? | [Serviço local, CLI, testes e modelos executáveis](cerberus/phase-ii/README.md) |
+| **CERBERUS Fase II** · Resiliência de software | Como validar, ativar, auditar e recuperar configurações e o próprio banco após falhas, sem perder consistência? | [AEGIS/ATLAS/PHOENIX e EXP-CER-II-001 de snapshot](cerberus/phase-ii/README.md) |
 | **OUROBOROS Fase II** · O Limiar da Serpente | Que propriedades uma rede de Feistel de 16 bits apresenta em condições experimentais controladas? | [Laboratório offline, dados sintéticos e roteiro de reprodução](ouroboros/phase2/README.md) |
 | **JANUS** · Beyond Language | Uma arquitetura compacta consegue representar significado, interpretar contexto e produzir inferências verificáveis sem depender de um LLM em execução? | [Protocolo, hipóteses e roadmap](janus/README.md) |
+
+## CERBERUS × LIMIAR · Trilha de recuperação
+
+A linha de arquitetura original permanece em The Workshop. No Limiar, a Fase II usa AEGIS/ATLAS/PHOENIX para políticas transacionais autenticadas e investiga continuidade, backup e recuperação. O **EXP-CER-II-001** adiciona snapshots SQLite com manifesto autenticado e verificação contra rollback, sob um modelo de confiança explícito.
+
+- [Código e procedimentos de recuperação](cerberus/phase-ii/README.md)
+- [Protocolo EXP-CER-II-001](cerberus/phase-ii/docs/experiment-001-snapshot.md)
+- [ADR 003 e limites da âncora](cerberus/phase-ii/docs/adr/003-snapshot-ancora.md)
+
+A execução é local e sem novos serviços externos; medições RPO/RTO em hardware-alvo ainda precisam de coleta.
 
 ## Ouroboros Fase II · Resultados
 
