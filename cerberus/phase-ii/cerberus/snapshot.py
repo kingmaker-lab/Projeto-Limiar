@@ -160,7 +160,7 @@ def create_snapshot(database, key, destination):
     _check_key(key)
     database = Path(database)
     destination = Path(destination)
-    if destination.exists():
+    if os.path.lexists(destination):
         raise core.Rejected("destino de snapshot já existe")
     parent = destination.parent
     if not parent.is_dir():
@@ -194,7 +194,7 @@ def create_snapshot(database, key, destination):
         os.chmod(manifest_path, 0o600)
         _sync_file(copied)
         _sync_directory(stage)
-        if destination.exists():
+        if os.path.lexists(destination):
             raise core.Rejected("destino de snapshot passou a existir")
         os.rename(stage, destination)
         _sync_directory(parent)
@@ -245,7 +245,7 @@ def recover_snapshot(directory, key, destination):
     """Recover into a NEW database path only, never overwrite an active DB."""
     anchor = verify_snapshot(directory, key)
     destination = Path(destination)
-    if destination.exists():
+    if os.path.lexists(destination):
         raise core.Rejected("recuperação exige caminho inexistente")
     if not destination.parent.is_dir():
         raise core.Rejected("diretório de recuperação indisponível")
