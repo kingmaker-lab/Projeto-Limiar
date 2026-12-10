@@ -72,7 +72,7 @@ def analyze(report, *, comparator="fixed-5m"):
                 for measure in MEASURES
             ):
                 raise ValueError("invalid numeric metric")
-            if type(row["rpo_budget_met"]) is not bool:
+            if type(row.get("rpo_budget_met")) is not bool:
                 raise ValueError("invalid RPO status")
         except KeyError as exc:
             raise ValueError("missing trial field: " + str(exc)) from exc
