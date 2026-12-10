@@ -14,6 +14,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 
 from . import core
@@ -172,7 +173,7 @@ def create_snapshot(database, key, destination):
             raise core.Rejected("banco original indisponível")
         source = _open_readonly(database)
         try:
-            with sqlite3.connect(copied, timeout=2) as target:
+            with closing(sqlite3.connect(copied, timeout=2)) as target, target:
                 source.backup(target)
         finally:
             source.close()
