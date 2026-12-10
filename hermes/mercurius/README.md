@@ -146,3 +146,13 @@ node decimal-journal.mts postgres > c03-journal-postgres.json
 A CI compara todo o objeto de evidência, incluindo o hash do snapshot
 final, e publica os relatórios por banco. Os metadados de runtime ficam
 fora do hash. [Relatório de paridade entre bancos](results/c03-journal-parity.md)
+
+### C03 após interrupção do servidor PostgreSQL
+
+Com Docker disponível, execute `npm run build` e depois
+`node postgres-server-recovery.mjs`. O runner cria um contêiner PostgreSQL
+17 descartável com porta acessível apenas localmente. Envia SIGKILL ao
+servidor depois que o trabalhador confirma o INSERT ainda sem commit,
+reinicia o mesmo contêiner e confere o journal, os resultados e a auditoria.
+O contêiner e seu volume de teste são removidos ao terminar.
+[Relatório e evidência](results/c03-server-recovery.md)
