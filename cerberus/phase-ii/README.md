@@ -21,6 +21,23 @@ O arquivo recuperado sempre é gravado em caminho **novo**, sem sobrescrever o b
 
 Veja [protocolo experimental](docs/experiment-001-snapshot.md) e [ADR 003](docs/adr/003-snapshot-ancora.md). RPO/RTO sob carga e hardware N4020 continuam **a medir**.
 
+## EXP-CER-II-002 · O Custo da Sobrevivência
+
+A segunda bancada da pesquisa avalia **quanto custa manter um estado recuperável**. Compara baseline sem checkpoints, intervalos fixos de 5/15/60 minutos virtuais, contadores de 5/10 revisões e política adaptativa. Reutiliza o SQLite, AEGIS/ATLAS, snapshots e o consumidor TCP real (somente loopback), sem modificar seus contratos.
+
+O benchmark mede CPU, bytes de escrita por processo, armazenamento dos snapshots, latência de aplicação e admissão TCP, RPO em gerações/tempo virtual e RTO proxy (verificar, recuperar e responder PING/PONG). **Métricas CI não são equivalentes a medições N4020**; a coleta no hardware-alvo ainda é pendente.
+
+Executar a partir desta pasta, somente com dados descartáveis:
+
+    python3 -m cerberus.exp002 --profile smoke --output-dir ./results-smoke-001
+    python3 -m cerberus.exp002 --profile pilot --output-dir ./results-pilot-001
+
+Depois da coleta, analise os contrastes pareados com:
+
+    python3 -m cerberus.exp002_analysis ./results-pilot-001/results.json --output-dir ./analysis-pilot-001
+
+O perfil full realiza 630 ensaios e muita escrita; comece pelo piloto antes de executá-lo no N4020. Escolha sempre um diretório de saída inexistente. [Metodologia, limites, matriz e comandos](docs/experiment-002-recovery-cost.md) · [ADR 004](docs/adr/004-cadencias-e-custo-de-recuperacao.md).
+
 ## Executar no Debian
 
 Requer Python 3 e seu módulo SQLite. Validado no Debian 13 com Python 3.13, sem dependências Python externas e sem serviços de rede. Execute da raiz do projeto.
@@ -63,5 +80,7 @@ Para iniciar o consumidor, execute `python3 -m cerberus --key operator.key --db 
 - [Evidência local](docs/verification.md)
 - [Novo experimento de snapshot e recuperação](docs/experiment-001-snapshot.md)
 - [ADR 003 · Snapshot, recuperação e âncora](docs/adr/003-snapshot-ancora.md)
+- [EXP-CER-II-002 · O Custo da Sobrevivência](docs/experiment-002-recovery-cost.md)
+- [ADR 004 · Comparação de cadências e orçamento de perda](docs/adr/004-cadencias-e-custo-de-recuperacao.md)
 - [Modelos executáveis em Assembly, Java e Pascal](models/README.md)
 

@@ -11,7 +11,7 @@ O Limiar investiga o que arquiteturas compactas conseguem fazer sob restrições
 | Frente | Pergunta de pesquisa | Onde começar |
 | --- | --- | --- |
 | **ICARUS** · Eficiência computacional | Quanto trabalho pode ser evitado com computação seletiva dentro de um limite de perda de qualidade? | [Seis experimentos do Ciclo I e publicações de ATHENA, GAUSS, ATLAS e OMEGA](pesquisa/README.md) |
-| **CERBERUS Fase II** · Resiliência de software | Como validar, ativar, auditar e recuperar configurações e o próprio banco após falhas, sem perder consistência? | [AEGIS/ATLAS/PHOENIX e EXP-CER-II-001 de snapshot](cerberus/phase-ii/README.md) |
+| **CERBERUS Fase II** · Resiliência de software | Como validar, ativar, auditar e recuperar configurações e o próprio banco após falhas, sem perder consistência? | [AEGIS/ATLAS/PHOENIX e EXP-CER-II-001/002 de snapshot e custo](cerberus/phase-ii/README.md) |
 | **OUROBOROS Fase II** · O Limiar da Serpente | Que propriedades uma rede de Feistel de 16 bits apresenta em condições experimentais controladas? | [Laboratório offline, dados sintéticos e roteiro de reprodução](ouroboros/phase2/README.md) |
 | **JANUS** · Beyond Language | Uma arquitetura compacta consegue representar significado, interpretar contexto e produzir inferências verificáveis sem depender de um LLM em execução? | [Protocolo, hipóteses e roadmap](janus/README.md) |
 | **HERMES** · Mercurius | Como preservar idempotência, auditoria e recuperação na conciliação fiscal sintética? | [CLI e metodologia](hermes/mercurius/README.md) · [Resultados do lote](hermes/mercurius/results/batch-2301.md) |
@@ -24,7 +24,12 @@ A linha de arquitetura original permanece em The Workshop. No Limiar, a Fase II 
 - [Protocolo EXP-CER-II-001](cerberus/phase-ii/docs/experiment-001-snapshot.md)
 - [ADR 003 e limites da âncora](cerberus/phase-ii/docs/adr/003-snapshot-ancora.md)
 
-A execução é local e sem novos serviços externos; medições RPO/RTO em hardware-alvo ainda precisam de coleta.
+O **EXP-CER-II-002 | O Custo da Sobrevivência** compara cadências de snapshot fixas, por revisões e adaptativas, com carga SQLite sintética, sondagem TCP local e relatórios reproduzíveis.
+
+- [Metodologia e execução do EXP-CER-II-002](cerberus/phase-ii/docs/experiment-002-recovery-cost.md)
+- [ADR 004: custo e cadência](cerberus/phase-ii/docs/adr/004-cadencias-e-custo-de-recuperacao.md)
+
+A instrumentação opera localmente, sem novos serviços externos. Medições no N4020 continuam pendentes; os minutos de RPO do runner são virtuais, não tempo real.
 
 ## Ouroboros Fase II · Resultados
 

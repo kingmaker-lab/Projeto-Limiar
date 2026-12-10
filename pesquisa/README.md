@@ -17,3 +17,9 @@ O [portal do Projeto Limiar](https://workshop-limiar.wolfpackworkshop.workers.de
   - [Trilha de recuperação contínua](https://github.com/kingmaker-lab/Projeto-Limiar/tree/09a0a7215fae698062b2c9f4be5ec3c2e9ca5fbc/prometheus/real): banco SQLite real, com relatórios separados de [falhas contínuas](https://github.com/kingmaker-lab/Projeto-Limiar/blob/09a0a7215fae698062b2c9f4be5ec3c2e9ca5fbc/prometheus/real/continuous.md) e [custo de recomputação](https://github.com/kingmaker-lab/Projeto-Limiar/blob/09a0a7215fae698062b2c9f4be5ec3c2e9ca5fbc/prometheus/real/block-cost.md). Não somar suas medições às campanhas pareada ou fatorial.
 
 Os relatórios incluem os dados e comandos de reprodução. No commit `bc93223`, `make reproduce-prometheus-paired reproduce-prometheus-factorial` reconstrói as análises e compara as saídas com os artefatos versionados; isso não equivale a repetir a coleta em outro hardware.
+
+## CERBERUS Fase II · Resiliência sob recursos limitados
+
+- [EXP-CER-II-001: snapshot SQLite, âncora e recuperação](../cerberus/phase-ii/docs/experiment-001-snapshot.md): testes de correção, sem métricas N4020.
+- [EXP-CER-II-002: O Custo da Sobrevivência](../cerberus/phase-ii/docs/experiment-002-recovery-cost.md): desenho pré-registrado, comparações entre estratégias, instrumentação e perfil smoke CI. **A coleta no N4020 ainda não foi executada**.
+- [ADR 004](../cerberus/phase-ii/docs/adr/004-cadencias-e-custo-de-recuperacao.md): hipótese, alternativas, limitações e critérios de reavaliação.
