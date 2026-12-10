@@ -34,9 +34,13 @@ jobs:
       - name: EXP-CER-II-002 smoke campaign, synthetic CI only
         run: |
           python3 -m cerberus.exp002 --profile smoke --steps 8 --output-dir "$RUNNER_TEMP/cerberus-exp002-smoke" > "$RUNNER_TEMP/cerberus-exp002-smoke-stdout.json"
+      - name: Analyze smoke with sparse-sample safeguards
+        run: python3 -m cerberus.exp002_analysis "$RUNNER_TEMP/cerberus-exp002-smoke/results.json" --output-dir "$RUNNER_TEMP/cerberus-exp002-analysis"
       - name: Upload synthetic evidence (not N4020 measurements)
         uses: actions/upload-artifact@v4
         with:
           name: cerberus-exp002-ci-smoke
-          path: ${{ runner.temp }}/cerberus-exp002-smoke/
+          path: |
+            ${{ runner.temp }}/cerberus-exp002-smoke/
+            ${{ runner.temp }}/cerberus-exp002-analysis/
           retention-days: 14
