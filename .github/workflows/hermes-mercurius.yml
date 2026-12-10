@@ -74,9 +74,16 @@ jobs:
           assert.equal(first.evidence_sha256, repeat.evidence_sha256);
           assert.notEqual(first.evidence.final_sha256, different.evidence.final_sha256);
           JS
+      - name: Verify C03 decimal reconciliation against Go
+        run: |
+          node c03.mts > c03-decimal.json
+          node c03.mts > c03-decimal-repeat.json
+          cmp c03-decimal.json c03-decimal-repeat.json
       - name: Upload batch reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: mercurius-batch-evidence
-          path: hermes/mercurius/batch-*.json
+          path: |
+            hermes/mercurius/batch-*.json
+            hermes/mercurius/c03-decimal*.json
           if-no-files-found: error

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"log"
+	"math/big"
 	"os"
 )
 
@@ -25,6 +26,10 @@ func expected(d document) string {
 }
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "decimal" {
+		decimalOracle()
+		return
+	}
 	var documents []document
 	if err := json.NewDecoder(os.Stdin).Decode(&documents); err != nil {
 		log.Fatal(err)
@@ -34,6 +39,29 @@ func main() {
 		codes[i] = expected(d)
 	}
 	if err := json.NewEncoder(os.Stdout).Encode(codes); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func decimalOracle() {
+	var cases []struct{ Gross, Discount string }
+	if err := json.NewDecoder(os.Stdin).Decode(&cases); err != nil {
+		log.Fatal(err)
+	}
+	values := make([]string, len(cases))
+	for i, c := range cases {
+		gross, grossOK := new(big.Rat).SetString(c.Gross)
+		discount, discountOK := new(big.Rat).SetString(c.Discount)
+		if !grossOK || !discountOK {
+			log.Fatalf("invalid decimal at index %d", i)
+		}
+		rounded := gross.Sub(gross, discount).FloatString(2)
+		if rounded == "-0.00" {
+			rounded = "0.00"
+		}
+		values[i] = rounded
+	}
+	if err := json.NewEncoder(os.Stdout).Encode(values); err != nil {
 		log.Fatal(err)
 	}
 }

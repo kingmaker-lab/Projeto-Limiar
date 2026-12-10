@@ -91,3 +91,23 @@ A evidência local usa o runtime do transpiler e transações SQLite em WAL
 com sincronização FULL. A execução nativa no SAP precisaria validar tipos
 ABAP, Open SQL, limites da unidade lógica de trabalho, bloqueios e recuperação
 em HANA. O caminho PostgreSQL permanece no teste de paridade do piloto.
+
+## C03 · Conciliação com arredondamento decimal
+
+```sh
+npm run build
+node c03.mts > c03-decimal.json
+```
+
+A classe ABAP calcula o líquido em ponto fixo, com quatro casas decimais
+e magnitude de até 100.000,0000 por operando. Depois de subtrair o desconto,
+arredonda uma vez para centavos. Nos empates, arredonda para longe de zero.
+A divisão inteira e o resto tornam explícito o tratamento da meia unidade
+de centavo. O runner converte a entrada textual em unidades de 0,0001
+e formata a resposta. O oráculo Go recebe os decimais como texto e usa
+racionais exatos para calcular e arredondar o líquido.
+
+A CLI C03 chama o caminho decimal isoladamente. O piloto persistido segue
+com seus documentos históricos em centavos inteiros. A CI repete o
+C03 e compara os relatórios, que incluem o hash de todos os resultados.
+[Relatório e evidência da execução C03](results/c03-decimal.md)
