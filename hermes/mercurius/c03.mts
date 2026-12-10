@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { digest } from './mercurius.mjs';
+import { decimalUnits, digest } from './mercurius.mjs';
 
 const examples = [
   ['below_positive_half', '1.0049', '0', '1.00'],
@@ -28,15 +28,6 @@ const grid = Array.from({ length: 2001 }, (_, index) => {
 });
 const cases = [...examples, ...grid];
 
-function toUnits(decimal: string) {
-  const match = /^(-?)(\d{1,6})(?:\.(\d{1,4}))?$/.exec(decimal);
-  assert(match, 'Decimal input must have at most four fractional digits');
-  const [, sign, whole, fraction = ''] = match;
-  const units = Number(whole + fraction.padEnd(4, '0'));
-  assert(units <= 1_000_000_000, 'Decimal input exceeds the supported magnitude');
-  return sign && units ? -units : units;
-}
-
 function formatCents(cents: number) {
   assert(Number.isSafeInteger(cents));
   const digits = String(Math.abs(cents)).padStart(3, '0');
@@ -50,8 +41,8 @@ assert.equal(go.length, cases.length);
 const results = [];
 for (const [index, { id, gross, discount, expected }] of cases.entries()) {
   const output = await globalThis.abap.Classes.ZCL_HERMES_RULES.reconcile_decimal({
-    iv_gross_units: toUnits(gross),
-    iv_discount_units: toUnits(discount),
+    iv_gross_units: decimalUnits(gross),
+    iv_discount_units: decimalUnits(discount),
   });
   const abap = formatCents(output.get());
   assert.equal(abap, go[index], id + ' ABAP/Go');
