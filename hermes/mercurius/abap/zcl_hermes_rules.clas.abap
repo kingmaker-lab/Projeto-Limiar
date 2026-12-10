@@ -1,5 +1,11 @@
 CLASS zcl_hermes_rules DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
+    CLASS-METHODS validate_decimal
+      IMPORTING iv_kind TYPE string
+                iv_gross_units TYPE i
+                iv_discount_units TYPE i
+                iv_declared_cents TYPE i
+      RETURNING VALUE(rv_code) TYPE string.
     CLASS-METHODS reconcile_decimal
       IMPORTING iv_gross_units TYPE i
                 iv_discount_units TYPE i
@@ -13,6 +19,19 @@ CLASS zcl_hermes_rules DEFINITION PUBLIC FINAL CREATE PUBLIC.
 ENDCLASS.
 
 CLASS zcl_hermes_rules IMPLEMENTATION.
+  METHOD validate_decimal.
+    IF iv_kind <> 'NFE' AND iv_kind <> 'CTE'.
+      rv_code = 'UNKNOWN_KIND'.
+    ELSEIF iv_gross_units <= 0 OR iv_discount_units < 0 OR iv_discount_units > iv_gross_units.
+      rv_code = 'INVALID_AMOUNTS'.
+    ELSEIF reconcile_decimal( iv_gross_units = iv_gross_units
+                              iv_discount_units = iv_discount_units ) <> iv_declared_cents.
+      rv_code = 'NET_MISMATCH'.
+    ELSE.
+      rv_code = 'OK'.
+    ENDIF.
+  ENDMETHOD.
+
   METHOD reconcile_decimal.
     " Inputs are signed ten-thousandths, each bounded to +/- 1000000000.
     DATA lv_net TYPE i.

@@ -107,7 +107,28 @@ de centavo. O runner converte a entrada textual em unidades de 0,0001
 e formata a resposta. O oráculo Go recebe os decimais como texto e usa
 racionais exatos para calcular e arredondar o líquido.
 
-A CLI C03 chama o caminho decimal isoladamente. O piloto persistido segue
-com seus documentos históricos em centavos inteiros. A CI repete o
-C03 e compara os relatórios, que incluem o hash de todos os resultados.
-[Relatório e evidência da execução C03](results/c03-decimal.md)
+A CLI C03 verifica a aritmética isoladamente. A CI repete o C03 e compara
+os relatórios, que incluem o hash de todos os resultados.
+
+### C03 no journal persistido
+
+`receive` aceita o contrato explícito `amountVersion: 'decimal-v1'`. Por
+exemplo, com `gross: '1.0050'`, `discount: '0'` e `declaredNet: 101`,
+o ABAP aceita o documento. Bruto e desconto chegam como texto de até
+quatro casas e são armazenados no payload como unidades inteiras de
+0,0001. O líquido declarado continua em centavos inteiros. As validações
+de tipo de documento e de bruto e desconto continuam no ABAP.
+
+A versão integra o hash do payload. Grafias equivalentes, como
+`1.005` e `1.0050`, são duplicatas. Alterar o valor ou trocar a
+versão na mesma chave produz conflito. Payloads históricos sem versão
+continuam pelo caminho em centavos e preservam seus hashes.
+O esquema SQLite permanece o mesmo. O resultado consolidado guarda o
+código de validação e a auditoria é confirmada na mesma transação.
+
+```sh
+npm run build
+node decimal-journal.mts > c03-journal.json
+```
+
+[Relatório de paridade no journal](results/c03-journal.md)

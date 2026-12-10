@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ddl, openDatabase } from './storage.mjs';
 import { digest, fixture, processDocument, receive, snapshot } from './mercurius.mjs';
 
-async function hardCrash(options, id) {
+export async function hardCrash(options, id) {
   const worker = fork(fileURLToPath(new URL('./crash-worker.mjs', import.meta.url)),
     [JSON.stringify({ options, id })], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], execArgv: [] });
   const exit = once(worker, 'exit');

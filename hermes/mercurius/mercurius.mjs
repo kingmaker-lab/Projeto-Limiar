@@ -5,17 +5,36 @@ import { transaction } from './storage.mjs';
 export const digest = value => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 const int32 = n => Number.isInteger(n) && n >= -2147483648 && n <= 2147483647;
 
+export function decimalUnits(decimal) {
+  const match = /^(-?)(\d{1,6})(?:\.(\d{1,4}))?$/.exec(typeof decimal === 'string' ? decimal : '');
+  if (!match) throw new Error('Decimal input must have at most four fractional digits');
+  const [, sign, whole, fraction = ''] = match;
+  const units = Number(whole + fraction.padEnd(4, '0'));
+  if (units > 1_000_000_000) throw new Error('Decimal input exceeds the supported magnitude');
+  return sign && units ? -units : units;
+}
+
 function canonical(doc) {
   if (!doc || typeof doc.id !== 'string' || !/^SYN-[A-Za-z0-9-]{1,56}$/.test(doc.id) ||
     typeof doc.kind !== 'string' || !/^[A-Z]{1,10}$/.test(doc.kind) ||
-    ![doc.gross, doc.discount, doc.declaredNet].every(int32)) throw new Error('Invalid synthetic fixture envelope');
+    !int32(doc.declaredNet)) throw new Error('Invalid synthetic fixture envelope');
+  if (doc.amountVersion === 'decimal-v1') {
+    return JSON.stringify({ id: doc.id, kind: doc.kind, amountVersion: doc.amountVersion,
+      grossUnits: decimalUnits(doc.gross), discountUnits: decimalUnits(doc.discount), declaredNet: doc.declaredNet });
+  }
+  if (doc.amountVersion !== undefined || ![doc.gross, doc.discount].every(int32)) {
+    throw new Error('Invalid monetary envelope');
+  }
   return JSON.stringify({ id: doc.id, kind: doc.kind, gross: doc.gross, discount: doc.discount, declaredNet: doc.declaredNet });
 }
 
 async function validate(doc) {
-  const output = await globalThis.abap.Classes.ZCL_HERMES_RULES.validate({
-    iv_kind: doc.kind, iv_gross: doc.gross, iv_discount: doc.discount, iv_declared_net: doc.declaredNet,
-  });
+  const rules = globalThis.abap.Classes.ZCL_HERMES_RULES;
+  const output = doc.amountVersion === 'decimal-v1'
+    ? await rules.validate_decimal({ iv_kind: doc.kind, iv_gross_units: doc.grossUnits,
+      iv_discount_units: doc.discountUnits, iv_declared_cents: doc.declaredNet })
+    : await rules.validate({ iv_kind: doc.kind, iv_gross: doc.gross,
+      iv_discount: doc.discount, iv_declared_net: doc.declaredNet });
   const code = output.get();
   if (!['OK', 'UNKNOWN_KIND', 'INVALID_AMOUNTS', 'NET_MISMATCH'].includes(code)) throw new Error('Unexpected ABAP code');
   return code;

@@ -79,6 +79,11 @@ jobs:
           node c03.mts > c03-decimal.json
           node c03.mts > c03-decimal-repeat.json
           cmp c03-decimal.json c03-decimal-repeat.json
+      - name: Verify C03 in a mixed SQLite journal
+        run: |
+          node decimal-journal.mts > c03-journal.json
+          node decimal-journal.mts > c03-journal-repeat.json
+          cmp c03-journal.json c03-journal-repeat.json
       - name: Upload batch reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -86,4 +91,5 @@ jobs:
           path: |
             hermes/mercurius/batch-*.json
             hermes/mercurius/c03-decimal*.json
+            hermes/mercurius/c03-journal*.json
           if-no-files-found: error
