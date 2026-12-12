@@ -98,6 +98,8 @@ jobs:
           JS
       - name: Verify C03 after abrupt PostgreSQL server stop
         run: node postgres-server-recovery.mjs > c03-server-recovery.json
+      - name: Verify C03 backup restore after PostgreSQL volume loss
+        run: node postgres-backup-restore.mjs > c03-backup-restore.json
       - name: Upload batch reports
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -107,4 +109,5 @@ jobs:
             hermes/mercurius/c03-decimal*.json
             hermes/mercurius/c03-journal*.json
             hermes/mercurius/c03-server-recovery.json
+            hermes/mercurius/c03-backup-restore.json
           if-no-files-found: error
