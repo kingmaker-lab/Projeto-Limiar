@@ -1,0 +1,132 @@
+{
+  "schema": "horizon-001-paired-v1",
+  "synthetic": true,
+  "schedule": [
+    {
+      "pair": "P01",
+      "order": "AB"
+    },
+    {
+      "pair": "P02",
+      "order": "BA"
+    },
+    {
+      "pair": "P03",
+      "order": "AB"
+    },
+    {
+      "pair": "P04",
+      "order": "BA"
+    }
+  ],
+  "blocks": [
+    {
+      "pair": "P01",
+      "condition": "A",
+      "position": 1,
+      "status": "complete",
+      "load_induced": false,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete",
+      "median_us": 150,
+      "max_us": 500
+    },
+    {
+      "pair": "P01",
+      "condition": "B",
+      "position": 2,
+      "status": "complete",
+      "load_induced": true,
+      "load_cpu_ns": 1000000000,
+      "load_wall_ns": 2000000000,
+      "on_time": 22,
+      "late": 1,
+      "missing": 1,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "incomplete",
+      "median_us": 180,
+      "max_us": 800
+    },
+    {
+      "pair": "P02",
+      "condition": "B",
+      "position": 1,
+      "status": "aborted",
+      "reason": "thermal_limit"
+    },
+    {
+      "pair": "P03",
+      "condition": "A",
+      "position": 1,
+      "status": "complete",
+      "load_induced": false,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete"
+    },
+    {
+      "pair": "P03",
+      "condition": "B",
+      "position": 2,
+      "status": "complete",
+      "load_induced": true,
+      "load_cpu_ns": 400000000,
+      "load_wall_ns": 2000000000,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete"
+    },
+    {
+      "pair": "P04",
+      "condition": "B",
+      "position": 1,
+      "status": "complete",
+      "load_induced": true,
+      "load_cpu_ns": 1000000000,
+      "load_wall_ns": 2000000000,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete"
+    },
+    {
+      "pair": "P04",
+      "condition": "A",
+      "position": 2,
+      "status": "complete",
+      "load_induced": false,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete"
+    },
+    {
+      "pair": "P04",
+      "condition": "A",
+      "position": 2,
+      "status": "complete",
+      "load_induced": false,
+      "on_time": 24,
+      "late": 0,
+      "missing": 0,
+      "emitted_after_cutoff": 0,
+      "duplicates": 0,
+      "coverage_at_cutoff": "complete"
+    }
+  ]
+}
