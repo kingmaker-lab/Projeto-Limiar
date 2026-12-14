@@ -77,7 +77,7 @@ Os limiares de melhoria, a margem de qualidade, os limites de memória e latênc
 
 ## Auditoria inicial do Argus v0.4
 
-**Situação:** pendente. Revisão de origem, linha de base e resultados experimentais ainda aguardam verificação.
+**Situação:** auditoria de proveniência publicada. A revisão do ARGUS defensivo foi localizada; a origem de um tokenizador de linguagem chamado especificamente Argus v0.4 e a referência semântica continuam pendentes. Veja [o relatório e a reprodução do demonstrador legado](logos/AUDITORIA-ARGUS-V04.md).
 
 - [ ] Localizar o repositório de origem, confirmar a revisão correspondente à v0.4 e registrar URL, commit e licença.
 - [ ] Inventariar o tokenizador e os mecanismos de análise, com seus pontos de entrada, formatos, dependências e testes.
