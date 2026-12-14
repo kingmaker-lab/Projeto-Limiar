@@ -6,6 +6,7 @@ on:
     paths:
       - 'horizon/001/pilot_ipc.py'
       - 'horizon/001/analyze_paired.py'
+      - 'horizon/001/thermal_preflight.py'
       - 'horizon/001/examples/paired-synthetic.json'
       - '.github/workflows/horizon-contract.yml'
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - 'horizon/001/pilot_ipc.py'
       - 'horizon/001/analyze_paired.py'
+      - 'horizon/001/thermal_preflight.py'
       - 'horizon/001/examples/paired-synthetic.json'
       - '.github/workflows/horizon-contract.yml'
 
@@ -35,6 +37,8 @@ jobs:
         run: python3 -B horizon/001/pilot_ipc.py --self-test
       - name: Test offline analyser
         run: python3 -B horizon/001/analyze_paired.py --self-test
+      - name: Test thermal decisions with simulated sysfs
+        run: python3 -B horizon/001/thermal_preflight.py --self-test
       - name: Check synthetic fixture through the CLI
         run: |
           python3 -B horizon/001/analyze_paired.py horizon/001/examples/paired-synthetic.json |
