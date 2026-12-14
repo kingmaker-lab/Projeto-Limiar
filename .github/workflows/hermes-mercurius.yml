@@ -16,6 +16,27 @@ permissions:
   contents: read
 
 jobs:
+  archive-verification:
+    name: Verify historical reports offline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: hermes/mercurius
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify the pinned archive and semantic evidence
+        run: node verify-archive.mjs
+      - name: Verify missing and tampered archive controls
+        run: node --test verify-archive.test.mjs
   parity:
     name: SQLite batch and PostgreSQL 17 parity
     runs-on: ubuntu-24.04
