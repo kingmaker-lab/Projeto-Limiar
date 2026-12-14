@@ -1,0 +1,153 @@
+{
+  "node": "v24.24.0",
+  "icu": "78.3",
+  "locale": "en-US",
+  "blob": "83f31cce1437b8e6bd296102a4b17eb65e00df2e",
+  "demo_merges": 28,
+  "rows": {
+    "corpus": {
+      "codepoints": 25,
+      "bytes": 25,
+      "tokens": 3,
+      "ids": [
+        286,
+        32,
+        286
+      ]
+    },
+    "accent_nfc": {
+      "codepoints": 4,
+      "bytes": 6,
+      "tokens": 6,
+      "ids": [
+        97,
+        195,
+        167,
+        195,
+        163,
+        111
+      ]
+    },
+    "accent_nfd": {
+      "codepoints": 6,
+      "bytes": 8,
+      "tokens": 8,
+      "ids": [
+        97,
+        99,
+        204,
+        167,
+        97,
+        204,
+        131,
+        111
+      ]
+    },
+    "accent_upper": {
+      "codepoints": 4,
+      "bytes": 6,
+      "tokens": 6,
+      "ids": [
+        65,
+        195,
+        135,
+        195,
+        131,
+        79
+      ]
+    },
+    "unaccented": {
+      "codepoints": 4,
+      "bytes": 4,
+      "tokens": 4,
+      "ids": [
+        97,
+        99,
+        97,
+        111
+      ]
+    },
+    "apostrophe_ascii": {
+      "codepoints": 6,
+      "bytes": 7,
+      "tokens": 7,
+      "ids": [
+        100,
+        39,
+        195,
+        161,
+        103,
+        117,
+        97
+      ]
+    },
+    "apostrophe_unicode": {
+      "codepoints": 6,
+      "bytes": 9,
+      "tokens": 9,
+      "ids": [
+        100,
+        226,
+        128,
+        153,
+        195,
+        161,
+        103,
+        117,
+        97
+      ]
+    },
+    "contraction": {
+      "codepoints": 8,
+      "bytes": 8,
+      "tokens": 8,
+      "ids": [
+        100,
+        111,
+        32,
+        108,
+        105,
+        118,
+        114,
+        111
+      ]
+    },
+    "expanded": {
+      "codepoints": 10,
+      "bytes": 10,
+      "tokens": 10,
+      "ids": [
+        100,
+        101,
+        32,
+        111,
+        32,
+        108,
+        105,
+        118,
+        114,
+        111
+      ]
+    },
+    "emoji": {
+      "codepoints": 9,
+      "bytes": 14,
+      "tokens": 13,
+      "ids": [
+        99,
+        111,
+        269,
+        195,
+        167,
+        195,
+        163,
+        111,
+        32,
+        240,
+        159,
+        166,
+        138
+      ]
+    }
+  }
+}
