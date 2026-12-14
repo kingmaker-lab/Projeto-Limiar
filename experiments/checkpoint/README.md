@@ -24,3 +24,9 @@ A coleta nova tem requisitos separados, descritos nos protocolos
 reproduz a análise, não a coleta em outra máquina.
 As origens são os [PRs #9](https://github.com/kingmaker-lab/Projeto-Limiar/pull/9)
 e [#10](https://github.com/kingmaker-lab/Projeto-Limiar/pull/10).
+
+### Verificação independente em 14/12/2026
+
+Em um ambiente isolado, os dois alvos `make` conferiram **12 hashes do acervo** e regeneraram **oito arquivos de análise** idênticos aos versionados: quatro da campanha pareada (incluindo tabela, cruzamentos e gráfico) e quatro da fatorial. O código e os dados analisados correspondem ao diretório [`experiments/checkpoint` na revisão verificada](https://github.com/kingmaker-lab/Projeto-Limiar/tree/6097215971222e300baf93466ffef653ca70f7ba/experiments/checkpoint).
+
+A conferência reproduz a análise a partir da coleta arquivada. Não repete a bancada do N4020, não indica comportamento sob perda de energia e não transforma o cruzamento exploratório em uma recomendação universal.
