@@ -14,6 +14,13 @@ def synthetic_row(repeat, policy, *, size=1):
         "size_mib_requested": size,
         "repeat": repeat,
         "policy": policy,
+        "seed": 2301,
+        "steps": 12,
+        "virtual_step_seconds": 60,
+        "fault_generation": 12,
+        "last_snapshot_generation": 12 if policy == "fixed-5m" else (11 if protected else None),
+        "recovery_succeeded": protected,
+        "rpo_virtual_seconds": 0 if policy == "fixed-5m" else (60 if protected else None),
         "rpo_budget_met": protected,
         "service_probe_errors": 0,
         "snapshot_work_cpu_ms": costs[policy] + repeat,
@@ -35,7 +42,12 @@ def report(reps=3):
     return {
         "schema_version": 1,
         "experiment": "EXP-CER-II-002",
-        "design": {"repetitions": reps},
+        "design": {
+            "repetitions": reps, "sizes_mib": [1],
+            "policies": ["adaptive", "fixed-5m", "baseline"],
+            "steps": 12, "seed": 2301, "virtual_step_seconds": 60,
+            "rpo_budget_revisions": 8, "rpo_budget_virtual_seconds": 900,
+        },
         "environment": {"cpu_model": "SYNTHETIC TEST, NOT MEASURED"},
         "observations": [
             synthetic_row(i, policy)
@@ -85,6 +97,73 @@ class Exp002AnalysisTests(unittest.TestCase):
         source["observations"][0].pop("rpo_budget_met")
         with self.assertRaisesRegex(ValueError, "status"):
             analysis.analyze(source)
+
+    def test_fake_zero_recovery_in_baseline_cannot_pass(self):
+        source = report(1)
+        row = next(r for r in source["observations"] if r["policy"] == "baseline")
+        row.update(rpo_revisions=0, rpo_virtual_seconds=0, rto_proxy_ms=0,
+                   rpo_budget_met=True)
+        with self.assertRaisesRegex(ValueError, "no recovery requires null RPO/RTO"):
+            analysis.analyze(source)
+        row.update(recovery_succeeded=True, last_snapshot_generation=12)
+        with self.assertRaisesRegex(ValueError, "baseline cannot report"):
+            analysis.analyze(source)
+
+    def test_incomplete_and_undeclared_trials_refused(self):
+        source = report(2)
+        source["observations"].pop()
+        with self.assertRaisesRegex(ValueError, "1 missing trial"):
+            analysis.analyze(source)
+        source = report(1)
+        source["observations"][0]["repeat"] = 1
+        with self.assertRaisesRegex(ValueError, "not declared"):
+            analysis.analyze(source)
+        valid = analysis.analyze(report(2))
+        self.assertEqual(valid["design_trials"], {"expected": 6, "observed": 6})
+
+    def test_report_cannot_mix_trial_identity(self):
+        for name, value in (("seed", 2303), ("virtual_step_seconds", 120), ("fault_generation", 11)):
+            with self.subTest(name=name):
+                source = report(1)
+                source["observations"][0][name] = value
+                with self.assertRaisesRegex(ValueError, name):
+                    analysis.analyze(source)
+
+    def test_rpo_rederived_from_recovered_generation(self):
+        for field, value in (("rpo_revisions", 0), ("rpo_virtual_seconds", 1),
+                             ("last_snapshot_generation", 13), ("rto_proxy_ms", None)):
+            with self.subTest(field=field):
+                source = report(1)
+                source["observations"][0][field] = value
+                with self.assertRaisesRegex(ValueError, "snapshot generation|inconsistent"):
+                    analysis.analyze(source)
+
+    def test_rpo_requires_both_limits(self):
+        source = report(1)
+        source["design"]["virtual_step_seconds"] = 120
+        for row in source["observations"]:
+            row["virtual_step_seconds"] = 120
+        adaptive = source["observations"][0]
+        adaptive.update(last_snapshot_generation=4, rpo_revisions=8, rpo_virtual_seconds=960,
+                        rpo_budget_met=False)
+        result = analysis.analyze(source)
+        contrast = next(r for r in result["paired_contrasts"] if r["policy"] == "adaptive")
+        self.assertFalse(contrast["all_rpo_budget_pass"])
+        self.assertTrue(contrast["comparator_all_rpo_budget_pass"])
+        adaptive["rpo_budget_met"] = True
+        with self.assertRaisesRegex(ValueError, "RPO status conflicts"):
+            analysis.analyze(source)
+
+    def test_failed_recovery_is_a_negative_result_not_a_zero(self):
+        source = report(1)
+        row = source["observations"][0]
+        row.update(recovery_succeeded=False, rpo_budget_met=False,
+                   rpo_revisions=None, rpo_virtual_seconds=None, rto_proxy_ms=None)
+        result = analysis.analyze(source)
+        adaptive = next(r for r in result["summaries"] if r["policy"] == "adaptive")
+        self.assertEqual(adaptive["recovery_successes"], 0)
+        self.assertEqual(adaptive["rpo_budget_passes"], 0)
+        self.assertIsNone(adaptive["rto_proxy_ms_median"])
 
     def test_export_creates_new_directory_and_preserves_schema(self):
         result = analysis.analyze(report(2))

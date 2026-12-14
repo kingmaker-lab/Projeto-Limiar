@@ -75,6 +75,10 @@ Depois de obter resultados de uma campanha:
 
 O analisador gera analysis.json, summary.csv e contrasts.csv. Agrupa políticas por tamanho físico e emparelha revisões somente pela mesma repetição. Relata medianas e diferenças adaptativa versus fixed-5m, inclusive o aumento ou redução do RPO. Só calcula intervalo bootstrap percentil de 95% quando existem pelo menos 10 pares úteis; amostras menores retornam null. O bootstrap é descritivo e não corrige interferência por temperatura, carga externa ou falhas de aleatorização.
 
+Antes de emitir tabelas, o analisador verifica a matriz declarada de tamanhos, políticas e repetições. Um ensaio ausente, duplicado ou fora do desenho interrompe a análise, sem alterar o arquivo de origem. Cada linha deve repetir a seed, as revisões e o passo virtual do desenho. Preserve coletas incompletas como tal; não preencha a matriz com zeros.
+
+Para cada recuperação observada, o analisador recalcula o RPO pela diferença entre a geração final e a do último snapshot recuperado, e confere o orçamento de 8 revisões **e** 900 s virtuais. Uma recuperação que não ocorreu mantém RPO/RTO ausentes e não atende ao orçamento. Os contrastes reportam separadamente o atendimento ao orçamento da política comparada e do comparador. A verificação confere a consistência do relatório, não reabre o SQLite nem certifica recuperação operacional.
+
 O baseline sem backup continua com RPO/RTO ausentes. Comparações de CPU/tempo são proxies técnicos, não um custo monetário ou uma prova de causalidade. A saída contém CPU, arquitetura, versões Python e SQLite. Não misturar CI com hardware-alvo; nenhum valor de CI estabelece RTO ou overhead do N4020.
 
 ## Critérios de interpretação
