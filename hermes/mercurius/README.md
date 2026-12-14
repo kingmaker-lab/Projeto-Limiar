@@ -53,6 +53,32 @@ que o processo web está em execução, não que o experimento passou.
 A instância gratuita do PostgreSQL tem validade limitada; o material para
 reprodução continua no GitHub.
 
+### Conferir os relatórios arquivados sem o Render
+
+Da pasta `hermes/mercurius`, com Node.js 22.13+:
+
+```sh
+node verify-archive.mjs
+node --test verify-archive.test.mjs
+```
+
+Não precisa de `npm ci`, Docker, credenciais ou acesso à rede. O verificador
+confere os SHA-256 dos oito arquivos JSON versionados e recalcula sete
+hashes de evidência a partir dos objetos originais. Cruzamos os pilotos
+locais SQLite/PostgreSQL, o resumo histórico do Render, a paridade C03
+entre bancos, a reinicialização PostgreSQL e duas rodadas de restauração.
+Os hashes dos arquivos são uma referência versionada, não uma assinatura.
+
+O [resumo Render arquivado](results/render-postgresql-17-2301.json) é
+de 3 de dezembro de 2026. Como não contém os snapshots, ele é comparado
+à evidência local recalculada; não é uma nova consulta ao Render nem uma
+prova da disponibilidade do banco. Os JSONs de restauração registram os
+tamanhos e hashes dos backups, mas não contêm os arquivos binários de backup.
+A verificação não conclui que um backup binário está disponível ou foi
+revalidado. Para reproduzir a perda de volume, use o runner de laboratório
+[descrito abaixo](#c03-após-perda-do-volume-postgresql), nunca o banco
+hospedado. Cada tentativa deve ser executada em servidor e volume descartáveis.
+
 ## Lote sintético com oráculo Go
 
 Com Node.js 24 e Go 1.24 disponíveis:
