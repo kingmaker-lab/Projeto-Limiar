@@ -33,6 +33,12 @@ Os ensaios abaixo comparam as mesmas oito chaves sintéticas e oito controles si
 
 O resultado sustenta a queda do excesso diferencial de oito para nove nos recortes medidos. As campanhas não estabelecem equivalência entre nove e doze nem validam segurança. O estudo usa um bloco de 16 bits, chave de 32 bits e um conjunto limitado de chaves e máscaras. A reprodução em outra implementação e máquina está pendente. O Ouroboros permanece restrito ao laboratório com dados sintéticos.
 
+### Conferência do acervo em 14/12/2026
+
+Em ambiente isolado, a recontagem dos quatro [relatórios JSON versionados](results/) confirmou os máximos da tabela e as cinco linhas de dois bits no limiar ou acima dele, todas em oito rodadas com alterações no mesmo byte. Nos JSONs diferenciais, `rows[].pairs` conta cada par não ordenado uma vez; use o dobro dessa contagem para comparar com `max_ordered_count` ou com o limiar publicado. Os testes de vetores congelados, do ponto final do traço e do controle de identidade também passaram.
+
+A conferência lê os resultados arquivados, sem repetir a enumeração completa em uma implementação nova. Não altera os critérios nem as conclusões do laboratório.
+
 Na raiz do projeto, com Python 3.11+ e biblioteca padrão:
 
 ```sh
