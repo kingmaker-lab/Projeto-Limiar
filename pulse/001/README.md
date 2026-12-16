@@ -22,6 +22,24 @@ python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z --max-age-
 
 Use um envelope com as chaves `weather`, `markets` e/ou `news`, ou passe o corpo de um único endpoint com `--panel weather`, `--panel markets` ou `--panel news`. Use `-` no lugar do caminho para stdin. A entrada é JSON UTF-8 com até 1 MiB e 500 itens por painel. O horário de referência com fuso e o limite devem ser explícitos. Erros de entrada retornam código 1 sem imprimir os dados; uso inválido retorna 2.
 
+### Cortes diferentes por painel
+
+`--max-age-seconds` continua sendo o limite padrão para os painéis
+presentes. Repita `--panel-max-age PAINEL=SEGUNDOS` para substituir esse
+limite em painéis específicos. A saída também inclui os limites efetivos
+em `panel_max_age_seconds` quando essa opção é usada. Sem substituições,
+a saída original permanece idêntica. Os cortes são escolhas explícitas
+da análise, não recomendações de SLA.
+
+```sh
+python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z \
+  --max-age-seconds 600 --panel-max-age markets=57600 --panel-max-age news=599
+```
+
+Nesse controle sintético, a cotação com idade de 57.600 s passa a ficar
+dentro do corte inclusivo e a notícia de 600 s sai do corte. A temperatura
+sem horário de observação permanece com idade desconhecida.
+
 ## Checagem curta no Termux (pendente em aparelho real)
 
 Em um checkout local, com Python já disponível, rode só o teste do caminho
