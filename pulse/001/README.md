@@ -22,6 +22,20 @@ python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z --max-age-
 
 Use um envelope com as chaves `weather`, `markets` e/ou `news`, ou passe o corpo de um único endpoint com `--panel weather`, `--panel markets` ou `--panel news`. Use `-` no lugar do caminho para stdin. A entrada é JSON UTF-8 com até 1 MiB e 500 itens por painel. O horário de referência com fuso e o limite devem ser explícitos. Erros de entrada retornam código 1 sem imprimir os dados; uso inválido retorna 2.
 
+## Checagem curta no Termux (pendente em aparelho real)
+
+Em um checkout local, com Python já disponível, rode só o teste do caminho
+de entrada usado no aparelho. Ele não consulta a rede nem requer permissões:
+
+```sh
+cd pulse/001
+python3 -B -m unittest test_audit.PulseTests.test_cli_transport_and_panel_parity -v
+```
+
+Registre a versão do Python, se era Termux real ou emulador e o resultado.
+Não é necessário enviar snapshots pessoais. Uma execução Linux não substitui
+essa verificação no Android.
+
 ## Evidência sintética
 
-[A entrada](fixtures/snapshot.json) e [a saída exata](evidence/synthetic.json) registram sete observações: duas dentro do corte, uma fora, três de idade desconhecida e uma indisponível. O teste de CLI compara o resultado byte a byte, e seis outros testes cobrem condições-limite, fonte temporal incorreta e falhas de entrada. Não houve medição de disponibilidade nem de atualidade na rede.
+[A entrada](fixtures/snapshot.json) e [a saída exata](evidence/synthetic.json) registram sete observações: duas dentro do corte, uma fora, três de idade desconhecida e uma indisponível. O teste de CLI compara o resultado byte a byte, e os demais testes cobrem condições-limite, fonte temporal incorreta e falhas de entrada. A regressão de paridade usa arquivo e stdin, inclusive os três painéis em stdin, e compara a referência em UTC−03:00 com a evidência em UTC. São cinco invocações da CLI dentro desse teste. Não houve medição de disponibilidade nem de atualidade na rede.
