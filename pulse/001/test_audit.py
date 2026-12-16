@@ -80,5 +80,34 @@ class PulseTests(unittest.TestCase):
         self.assertNotIn(b"private fixture", rejected.stderr)
 
 
+    def test_cli_transport_and_panel_parity(self):
+        fixture = BASE / "fixtures/snapshot.json"
+        evidence = (BASE / "evidence/synthetic.json").read_bytes()
+        snapshot = json.loads(fixture.read_bytes())
+        expected = json.loads(evidence)
+        # The two forms represent the same instant; this also checks offsets
+        # on the CLI, not only in fields inside the snapshot.
+        cmd = [sys.executable, "-B", str(BASE / "audit.py"),
+               "--now", "2026-12-16T09:00:00-03:00",
+               "--max-age-seconds", str(THRESHOLD)]
+
+        def run(args, payload=None):
+            result = subprocess.run(cmd + args, input=payload,
+                                    capture_output=True, timeout=5)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stderr, b"")
+            return result.stdout
+
+        self.assertEqual(run([str(fixture)]), evidence)
+        self.assertEqual(run(["-"], fixture.read_bytes()), evidence)
+        for panel, rows in expected["panels"].items():
+            with self.subTest(panel=panel):
+                raw = json.dumps(snapshot[panel], ensure_ascii=False).encode("utf-8")
+                actual = json.loads(run(["--panel", panel, "-"], raw))
+                self.assertEqual(actual["panels"], {panel: rows})
+                self.assertEqual(actual["evaluated_at"], expected["evaluated_at"])
+                for state, count in actual["counts"].items():
+                    self.assertEqual(count, sum(row["state"] == state for row in rows))
+
 if __name__ == "__main__":
     unittest.main()
