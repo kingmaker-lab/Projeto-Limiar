@@ -109,5 +109,41 @@ class PulseTests(unittest.TestCase):
                 for state, count in actual["counts"].items():
                     self.assertEqual(count, sum(row["state"] == state for row in rows))
 
+    def test_per_panel_thresholds_use_observation_age_and_report_effective_values(self):
+        fixture = json.loads((BASE / "fixtures/snapshot.json").read_text(encoding="utf-8"))
+        report = audit(fixture, NOW, THRESHOLD, panel_max_ages={"markets": 57600, "news": 599})
+        self.assertEqual(report["max_age_seconds"], 600)
+        self.assertEqual(report["panel_max_age_seconds"], {"weather": 600, "markets": 57600, "news": 599})
+        self.assertEqual(report["panels"]["markets"][1]["state"], "fresh")
+        self.assertEqual(report["panels"]["news"][0]["state"], "stale")
+        self.assertEqual(report["panels"]["weather"][0]["state"], "unknown")
+        self.assertEqual(report["counts"], {"fresh": 2, "stale": 1, "unknown": 3, "unavailable": 1})
+        self.assertNotIn("panel_max_age_seconds", audit(fixture, NOW, THRESHOLD))
+
+    def test_cli_panel_thresholds_and_rejections(self):
+        raw = (BASE / "fixtures/snapshot.json").read_bytes()
+        cmd = [sys.executable, "-B", str(BASE / "audit.py"), "-",
+               "--now", "2026-12-16T12:00:00Z", "--max-age-seconds", "600"]
+
+        def run(*options, payload=raw):
+            return subprocess.run(cmd + list(options), input=payload, capture_output=True, timeout=5)
+
+        accepted = run("--panel-max-age", "markets=57600", "--panel-max-age", "news=599")
+        self.assertEqual(accepted.returncode, 0, accepted.stderr)
+        self.assertEqual(json.loads(accepted.stdout)["panel_max_age_seconds"]["markets"], 57600)
+        for options in (
+            ("invalid=1",), ("weather=0",), ("weather=31536001",), ("weather=-1",),
+            ("weather=" + "9" * 5000,), ("weather=1", "weather=2"),
+        ):
+            with self.subTest(override=options[0][:20]):
+                invalid = run(*(option for value in options for option in ("--panel-max-age", value)))
+                self.assertEqual(invalid.returncode, 2)
+                self.assertEqual(invalid.stdout, b"")
+        wrong_endpoint = run("--panel", "weather", "--panel-max-age", "news=1")
+        self.assertEqual(wrong_endpoint.returncode, 2)
+        missing_panel = run("--panel-max-age", "news=1", payload=b'{"weather":null}')
+        self.assertEqual(missing_panel.returncode, 1)
+        self.assertEqual(missing_panel.stdout, b"")
+
 if __name__ == "__main__":
     unittest.main()
