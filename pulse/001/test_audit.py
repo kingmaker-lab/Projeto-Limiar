@@ -145,5 +145,46 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(missing_panel.returncode, 1)
         self.assertEqual(missing_panel.stdout, b"")
 
+    def test_cli_fail_on_matches_states_without_changing_evidence(self):
+        raw = (BASE / "fixtures/snapshot.json").read_bytes()
+        expected = (BASE / "evidence/synthetic.json").read_bytes()
+        cmd = [sys.executable, "-B", str(BASE / "audit.py"), "-",
+               "--now", "2026-12-16T12:00:00Z", "--max-age-seconds", "600"]
+
+        def run(*options, payload=raw):
+            return subprocess.run(cmd + list(options), input=payload, capture_output=True, timeout=5)
+
+        for states in ((), ("stale",), ("unknown",), ("unavailable",), ("stale", "unknown")):
+            with self.subTest(states=states):
+                options = [option for state in states for option in ("--fail-on", state)]
+                result = run(*options)
+                self.assertEqual(result.returncode, 3 if states else 0)
+                self.assertEqual(result.stdout, expected)
+                self.assertEqual(result.stderr, b"")
+
+        # Weather only has an unknown observation; stale does not match.
+        weather = json.dumps(json.loads(raw)["weather"]).encode("utf-8")
+        default = run("--panel", "weather", payload=weather)
+        no_match = run("--panel", "weather", "--fail-on", "stale", payload=weather)
+        second_match = run("--panel", "weather", "--fail-on", "stale",
+                           "--fail-on", "unknown", payload=weather)
+        self.assertEqual((default.returncode, no_match.returncode, second_match.returncode),
+                         (0, 0, 3))
+        self.assertTrue(default.stdout)
+        self.assertEqual(no_match.stdout, default.stdout)
+        self.assertEqual(second_match.stdout, default.stdout)
+
+    def test_cli_fail_on_keeps_input_and_usage_errors(self):
+        cmd = [sys.executable, "-B", str(BASE / "audit.py"), "-",
+               "--now", "2026-12-16T12:00:00Z", "--max-age-seconds", "600", "--fail-on"]
+        for state, expected in (("unknown", 1), ("fresh", 2)):
+            with self.subTest(state=state):
+                result = subprocess.run(cmd + [state], input=b'{"private fixture"',
+                                        capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, expected)
+                self.assertEqual(result.stdout, b"")
+                self.assertNotIn(b"private fixture", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
