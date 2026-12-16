@@ -16,7 +16,7 @@ def under(path, directory):
     return directory in path.parents
 
 
-def inspect(android_runtime, android_marker, executable, lookup, resolve):
+def inspect(android_runtime, android_marker, executable, lookup, resolve, lookup_in_prefix):
     roots = [resolve(prefix) for prefix in TERMUX_PREFIXES]
     python_path = resolve(Path(executable)) if executable else None
     termux_root = next(
@@ -38,7 +38,12 @@ def inspect(android_runtime, android_marker, executable, lookup, resolve):
         if not found:
             dependencies[name] = "missing"
         elif termux_root is not None and not under(resolve(Path(found)), termux_root):
-            dependencies[name] = "outside-termux-prefix"
+            local = lookup_in_prefix(name, termux_root / "bin")
+            dependencies[name] = (
+                "termux-tool-shadowed"
+                if local and under(resolve(Path(local)), termux_root)
+                else "outside-termux-prefix"
+            )
         else:
             dependencies[name] = "found"
 
@@ -52,6 +57,7 @@ def main():
         sys.executable,
         shutil.which,
         lambda path: Path(os.path.realpath(path)),
+        lambda name, directory: shutil.which(name, path=str(directory)),
     )
     print(json.dumps(report, sort_keys=True))
     if report["environment"] != "termux-layout-detected":

@@ -14,14 +14,15 @@ class PreflightTests(unittest.TestCase):
     python_path = str(root / "bin/python3")
 
     def inspect(self, runtime=False, marker=True, executable=None, tools=None,
-                aliases=None):
+                aliases=None, local_tools=None):
         if executable is None:
             executable = self.python_path
         if tools is None:
             tools = {name: str(self.root / "bin" / name) for name in preflight.TOOLS}
         aliases = aliases or {}
         return preflight.inspect(runtime, marker, executable, tools.get,
-                                 lambda path: aliases.get(path, path))
+                                 lambda path: aliases.get(path, path),
+                                 lambda name, directory: (local_tools or {}).get((name, directory)))
 
     def test_android_marker_accepts_termux_layout(self):
         report = self.inspect()
@@ -57,6 +58,18 @@ class PreflightTests(unittest.TestCase):
         })["dependencies"]
         self.assertEqual(result["java"], "outside-termux-prefix")
         self.assertEqual(result["javac"], "missing")
+
+    def test_external_path_shadows_an_in_prefix_executable(self):
+        outside = "/usr/bin/java"
+        inside = self.root / "bin/java"
+        local = {("java", self.root / "bin"): str(inside)}
+        self.assertEqual(self.inspect(tools={"java": outside},
+                                      local_tools=local)["dependencies"]["java"],
+                         "termux-tool-shadowed")
+        self.assertEqual(self.inspect(tools={"java": outside},
+                                      local_tools=local,
+                                      aliases={inside: Path(outside)})["dependencies"]["java"],
+                         "outside-termux-prefix")
 
     @unittest.skipUnless(sys.platform == "linux" and not hasattr(sys, "getandroidapilevel")
                          and not Path("/system/bin/getprop").exists(),
