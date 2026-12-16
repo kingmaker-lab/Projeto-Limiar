@@ -1,0 +1,27 @@
+# PULSE 001: atualidade observável
+
+O [PULSE original](https://github.com/kingmaker-lab/The-Arsenal-/blob/0f6c8abd09867884b2ee26743eecc21ec014d517/apps/news-hub/worker.mjs) reúne notícias, clima e mercado. Este ensaio do Limiar responde a uma pergunta mais estreita: **o snapshot contém evidência de que a observação é recente?** O original permanece intacto e este projeto não consulta provedores, não publica serviço e não faz recomendações financeiras.
+
+O `updatedAt` original identifica quando o coletor montou o pacote, não quando o dado foi observado. A análise usa:
+
+- Clima: `current.observedAt`, somente se o exportador registrar a data com fuso de uma fonte conhecida. A resposta original consultada **não inclui** esse campo, logo uma temperatura disponível pode ter atualidade desconhecida.
+- Mercado: `asOf` por item com preço numérico positivo. Uma cotação antiga pode ser normal fora do horário de negociação; não prova falha.
+- Notícias: `published` por manchete, em ISO 8601 ou data RFC com fuso. Mede idade da publicação, não veracidade nem frequência de atualização.
+
+`fresh` significa observado dentro do limite informado (inclusive); `stale`, fora dele; `unknown`, data ausente, inválida, sem fuso ou no futuro; `unavailable`, observação ausente. Esses estados são do snapshot e do limite escolhido, não um SLA do provedor. A saída não copia manchetes, preços, localizações ou URLs.
+
+## Reproduzir offline
+
+Requer Python 3.9+ e biblioteca padrão. A mesma entrada por arquivo ou stdin é adequada ao Termux; a validação abaixo foi em Linux com Python 3.12, **não foi executada em Android**.
+
+```sh
+cd pulse/001
+python3 -B -m unittest discover -v
+python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z --max-age-seconds 600
+```
+
+Use um envelope com as chaves `weather`, `markets` e/ou `news`, ou passe o corpo de um único endpoint com `--panel weather`, `--panel markets` ou `--panel news`. Use `-` no lugar do caminho para stdin. A entrada é JSON UTF-8 com até 1 MiB e 500 itens por painel. O horário de referência com fuso e o limite devem ser explícitos. Erros de entrada retornam código 1 sem imprimir os dados; uso inválido retorna 2.
+
+## Evidência sintética
+
+[A entrada](fixtures/snapshot.json) e [a saída exata](evidence/synthetic.json) registram sete observações: duas dentro do corte, uma fora, três de idade desconhecida e uma indisponível. O teste de CLI compara o resultado byte a byte, e seis outros testes cobrem condições-limite, fonte temporal incorreta e falhas de entrada. Não houve medição de disponibilidade nem de atualidade na rede.
