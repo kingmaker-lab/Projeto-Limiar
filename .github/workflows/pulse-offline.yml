@@ -1,0 +1,38 @@
+name: PULSE 001 offline audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'pulse/001/**'
+      - '.github/workflows/pulse-offline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'pulse/001/**'
+      - '.github/workflows/pulse-offline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: pulse/001
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Run offline tests
+        run: |
+          python3 --version
+          python3 -B -m unittest discover -v
+      - name: Compare synthetic evidence byte for byte
+        run: |
+          python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z --max-age-seconds 600 |
+            cmp - evidence/synthetic.json
