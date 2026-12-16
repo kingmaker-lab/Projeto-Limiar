@@ -1,0 +1,53 @@
+{
+  "schema": "pulse-001-v1",
+  "evaluated_at": "2026-12-16T12:00:00+00:00",
+  "max_age_seconds": 600,
+  "counts": {
+    "fresh": 2,
+    "stale": 1,
+    "unknown": 3,
+    "unavailable": 1
+  },
+  "panels": {
+    "weather": [
+      {
+        "state": "unknown",
+        "reason": "no_observation_time"
+      }
+    ],
+    "markets": [
+      {
+        "item": 1,
+        "state": "fresh",
+        "age_seconds": 180.0
+      },
+      {
+        "item": 2,
+        "state": "stale",
+        "age_seconds": 57600.0
+      },
+      {
+        "item": 3,
+        "state": "unavailable",
+        "reason": "no_market_price"
+      },
+      {
+        "item": 4,
+        "state": "unknown",
+        "reason": "observation_in_future"
+      }
+    ],
+    "news": [
+      {
+        "item": 1,
+        "state": "fresh",
+        "age_seconds": 600.0
+      },
+      {
+        "item": 2,
+        "state": "unknown",
+        "reason": "no_observation_time"
+      }
+    ]
+  }
+}
