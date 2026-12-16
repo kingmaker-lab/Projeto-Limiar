@@ -40,6 +40,23 @@ Nesse controle sintético, a cotação com idade de 57.600 s passa a ficar
 dentro do corte inclusivo e a notícia de 600 s sai do corte. A temperatura
 sem horário de observação permanece com idade desconhecida.
 
+### Usar a auditoria para decidir a próxima etapa de um script
+
+Repita `--fail-on` com `stale`, `unknown` ou `unavailable`. O código de
+saída é **3** quando o relatório contém pelo menos uma observação em
+qualquer estado escolhido e **0** quando não contém. O JSON continua
+idêntico, inclusive quando o código é 3. Sem essa opção, uma auditoria
+válida sempre retorna 0. Erros de entrada ou de uso continuam retornando
+1 e 2, respectivamente, sem relatório. O código 3 não indica falha do
+provedor: apenas sinaliza que a condição local escolhida foi atendida.
+
+```sh
+python3 -B audit.py fixtures/snapshot.json --now 2026-12-16T12:00:00Z \
+  --max-age-seconds 600 --fail-on stale --fail-on unavailable > resultado.json
+```
+
+Esse controle sintético retorna 3 e preserva as sete observações no JSON.
+
 ## Checagem curta no Termux (pendente em aparelho real)
 
 Em um checkout local, com Python já disponível, rode só o teste do caminho

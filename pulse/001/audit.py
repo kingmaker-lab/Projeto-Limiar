@@ -161,6 +161,9 @@ def main(argv=None):
                         help="explicit reference threshold, not an SLA")
     parser.add_argument("--panel-max-age", action="append", default=[], metavar="PANEL=SECONDS",
                         help="override the default threshold for one panel; repeatable")
+    parser.add_argument("--fail-on", action="append", default=[],
+                        choices=("stale", "unknown", "unavailable"),
+                        help="return 3 if any selected state occurs; repeatable; still emits JSON")
     args = parser.parse_args(argv)
     overrides = parse_panel_ages(args.panel_max_age, parser)
     if args.panel and (set(overrides) - {args.panel}):
@@ -181,7 +184,7 @@ def main(argv=None):
         print("PULSE: invalid or unreadable snapshot", file=sys.stderr)
         return 1
     print(json.dumps(result, indent=2, allow_nan=False))
-    return 0
+    return 3 if any(result["counts"][state] for state in args.fail_on) else 0
 
 
 if __name__ == "__main__":
