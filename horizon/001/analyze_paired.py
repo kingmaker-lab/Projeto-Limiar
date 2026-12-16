@@ -3,6 +3,7 @@
 
 import argparse
 from collections import Counter
+import hashlib
 import json
 import re
 import statistics
@@ -24,6 +25,27 @@ def integer(n):
 
 def metric(n):
     return type(n) in (int, float) and 0 <= n <= 1_000_000_000
+
+
+def schedule_sha256(planned):
+    """Commit to the ordered sequence of pair IDs and their assignments."""
+    payload = json.dumps(list(planned.items()), ensure_ascii=True, separators=(",", ":"))
+    return hashlib.sha256((SCHEMA + "\n" + payload).encode("ascii")).hexdigest()
+
+
+def make_plan(seed):
+    """Generate a balanced deterministic draw; no experiment is executed."""
+    if not integer(seed) or not 0 <= seed < 2**64:
+        raise ValueError("plan seed must be an unsigned 64-bit integer")
+    ids = [f"P{i:02}" for i in range(1, 31)]
+    ranked = sorted(ids, key=lambda pair: (
+        hashlib.sha256(f"{SCHEMA}:order:{seed}:{pair}".encode("ascii")).digest(), pair))
+    ab = set(ranked[:15])
+    planned = {pair: ("AB" if pair in ab else "BA") for pair in ids}
+    return {"schema": SCHEMA, "synthetic": False, "plan_seed": seed,
+            "schedule_sha256": schedule_sha256(planned),
+            "schedule": [{"pair": k, "order": v} for k, v in planned.items()],
+            "blocks": []}
 
 
 def checked_pairs(payload):
@@ -109,8 +131,17 @@ def assess_block(block, condition, expected_position):
     return "valid", [], metrics
 
 
-def analyse(payload):
+def analyse(payload, *, expected_schedule=None):
     synthetic, planned, buckets = checked_pairs(payload)
+    digest = schedule_sha256(planned)
+    if not synthetic and expected_schedule is None:
+        raise ValueError("physical analysis requires a separate preregistered schedule SHA-256")
+    if expected_schedule is not None and (
+        not isinstance(expected_schedule, str)
+        or not re.fullmatch(r"[a-f0-9]{64}", expected_schedule)
+        or expected_schedule != digest
+    ):
+        raise ValueError("schedule SHA-256 does not match the preregistered order")
     pairs = []
     states, invalid_reasons = Counter(), Counter()
     coverage = {cond: Counter() for cond in "AB"}
@@ -152,6 +183,8 @@ def analyse(payload):
     return {
         "schema": SCHEMA + "-analysis",
         "synthetic": synthetic,
+        "schedule_sha256": digest,
+        "schedule_pin_verified": expected_schedule is not None,
         "scheduled_pairs": len(planned),
         "eligible_pairs": eligible,
         "ineligible_pairs": len(planned) - eligible,
@@ -260,7 +293,38 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             analyse({**fixture(["AB"], []), "synthetic": False})
         physical = {**fixture(["AB"] * 15 + ["BA"] * 15, []), "synthetic": False}
-        self.assertEqual(analyse(physical)["block_slots_by_state"], {"not_attempted": 60})
+        pin = schedule_sha256({p["pair"]: p["order"] for p in physical["schedule"]})
+        self.assertEqual(analyse(physical, expected_schedule=pin)["block_slots_by_state"],
+                         {"not_attempted": 60})
+
+    def test_plan_balance_and_reproducibility(self):
+        plan = make_plan(2301)
+        self.assertEqual(plan, make_plan(2301))
+        self.assertNotEqual(plan["schedule_sha256"], make_plan(2303)["schedule_sha256"])
+        self.assertEqual(Counter(row["order"] for row in plan["schedule"]), {"AB": 15, "BA": 15})
+        self.assertTrue(analyse(plan, expected_schedule=plan["schedule_sha256"])["schedule_pin_verified"])
+        self.assertEqual(plan["blocks"], [])
+        for seed in (-1, 2**64, True):
+            with self.assertRaises(ValueError):
+                make_plan(seed)
+
+    def test_physical_plan_needs_external_pin_even_if_input_has_hash(self):
+        plan = make_plan(2301)
+        with self.assertRaisesRegex(ValueError, "requires a separate"):
+            analyse(plan)
+        old_pin = plan["schedule_sha256"]
+        plan["schedule"].reverse()
+        plan["schedule_sha256"] = schedule_sha256({p["pair"]: p["order"] for p in plan["schedule"]})
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            analyse(plan, expected_schedule=old_pin)
+
+    def test_balanced_assignment_swap_is_rejected(self):
+        plan = make_plan(2301)
+        ab = next(row for row in plan["schedule"] if row["order"] == "AB")
+        ba = next(row for row in plan["schedule"] if row["order"] == "BA")
+        ab["order"], ba["order"] = ba["order"], ab["order"]
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            analyse(plan, expected_schedule=plan["schedule_sha256"])
 
     def test_strict_json(self):
         import io
@@ -272,18 +336,26 @@ class Tests(unittest.TestCase):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs="?", default="-", help="JSON path, or - for stdin")
-    parser.add_argument("--self-test", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--self-test", action="store_true")
+    modes.add_argument("--plan-seed", type=int, help="emit an empty preregistered schedule")
+    parser.add_argument("--expected-schedule-sha256", help="independently recorded schedule digest")
     args = parser.parse_args()
     if args.self_test:
         test = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Tests))
         return int(not test.wasSuccessful())
     try:
+        if args.plan_seed is not None:
+            if args.input != "-" or args.expected_schedule_sha256 is not None:
+                parser.error("schedule generation cannot be combined with analysis inputs")
+            print(json.dumps(make_plan(args.plan_seed), indent=2))
+            return 0
         if args.input == "-":
             data = read_payload(sys.stdin)
         else:
             with open(args.input, encoding="utf-8") as stream:
                 data = read_payload(stream)
-        print(json.dumps(analyse(data), allow_nan=False, indent=2))
+        print(json.dumps(analyse(data, expected_schedule=args.expected_schedule_sha256), allow_nan=False, indent=2))
     except (OSError, ValueError) as exc:
         parser.exit(2, f"Invalid study input: {exc}\n")
     return 0

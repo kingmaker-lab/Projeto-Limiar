@@ -7,6 +7,31 @@ python3 -B horizon/001/analyze_paired.py --self-test
 python3 -B horizon/001/analyze_paired.py horizon/001/examples/paired-synthetic.json
 ```
 
+## Fixar a ordem antes da coleta
+
+Gere um plano vazio com 30 pares, 15 AB e 15 BA, a partir de uma seed
+inteira escolhida antes de observar resultados:
+
+```sh
+python3 -B horizon/001/analyze_paired.py --plan-seed 2301 > plano-vazio.json
+```
+
+O JSON já contém a ordem e `schedule_sha256`. Registre esse SHA-256 em
+local separado, por exemplo no commit do protocolo, **antes** da coleta.
+Preencha apenas `blocks`, sem mudar a agenda. Depois use o hash já registrado,
+não o valor que vier no relatório ou um hash recém-gerado:
+
+```sh
+python3 -B horizon/001/analyze_paired.py resultados.json \
+  --expected-schedule-sha256 "$HASH_REGISTRADO"
+```
+
+A análise física recusa a falta desse argumento e qualquer troca de
+ordem ou de condição planejada, inclusive se a matriz continuar
+balanceada. A fixture sintética não exige um pin. O hash registra uma
+ordem; não prova quando ela foi registrada, que a coleta seguiu a
+ordem de fato ou que houve carga útil. Gerar o plano só cria metadados.
+
 ## Entrada e critérios
 
 O JSON usa `schema: "horizon-001-paired-v1"`, um booleano `synthetic`, a ordem planejada em `schedule` e todos os registros de blocos em `blocks`. Para resultados físicos, fixe o arquivo de ordem antes de coletar e marque `synthetic: false`; são exigidos 30 pares, 15 de cada ordem. Esse rótulo é uma declaração de procedência, não sua verificação.
