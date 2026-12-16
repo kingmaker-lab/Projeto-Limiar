@@ -1,0 +1,60 @@
+{
+  "source_commit": "b404876bbc5fc1cfabefa0526b04a6a32a2c8738",
+  "source_blob": "e38aabdc31e365026bf7049356d862aa9f787bc5",
+  "benchmark": "HEART_006",
+  "environment": {
+    "kernel": "Linux 6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V45",
+    "python": "3.12.16",
+    "affinity_cpus": 9,
+    "cpu_quota": null
+  },
+  "seed": 2301,
+  "warmups_per_length_per_series": 3,
+  "measurements_per_length_per_series": 21,
+  "trace_attention": false,
+  "prefix_digest": "2491b6a8a3bbcffd8221b27f9fcc849872e5174559506a5d89b1430af135b240",
+  "columns": [
+    "series_order",
+    "tokens",
+    "wall_median_ms",
+    "wall_p95_ms",
+    "process_cpu_median_ms",
+    "forward_tracemalloc_peak_bytes"
+  ],
+  "rows": [
+    [
+      "16→64",
+      16,
+      3.4109,
+      4.0653,
+      3.4102,
+      79216
+    ],
+    [
+      "16→64",
+      64,
+      17.1277,
+      20.5436,
+      17.1244,
+      303176
+    ],
+    [
+      "64→16",
+      64,
+      15.9828,
+      16.8352,
+      15.9819,
+      303176
+    ],
+    [
+      "64→16",
+      16,
+      3.1935,
+      3.6047,
+      3.1921,
+      79216
+    ]
+  ]
+}
