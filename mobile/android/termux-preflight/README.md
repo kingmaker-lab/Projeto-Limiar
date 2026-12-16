@@ -19,6 +19,12 @@ e não altera o aparelho.
 | 1 | Layout padrão detectado, mas pelo menos um comando não foi encontrado ou aponta para fora do prefixo. |
 | 2 | Layout padrão do Termux não confirmado. O JSON distingue indícios de Android sem Termux, prefixo Termux sem indícios de Android e ausência de ambos. |
 
+Se um comando encontrado fora do prefixo esconder outro executável válido
+dentro de `$PREFIX/bin` (prefixo identificado pelo Python), o relatório marca
+`termux-tool-shadowed`. A saída continua sendo 1: a ordem atual do PATH
+não seleciona a ferramenta do Termux. Se o alternativo também apontar para
+fora do prefixo, o resultado continua sendo `outside-termux-prefix`.
+
 A detecção exige o executável Python no prefixo padrão `com.termux`
 e um sinal do Android: indicação no Python ou presença de dois caminhos fixos
 do sistema. Um terminal Debian/PRoot, um fork com outro pacote, um perfil
@@ -33,7 +39,7 @@ Teste local:
 python3 -B -m unittest -v
 ```
 
-Evidência: sete testes em Linux, com layouts sintéticos e uma execução real
+Evidência: oito testes em Linux, com layouts sintéticos e uma execução real
 da CLI em Linux comum (controle negativo). Não houve teste em Android físico,
 emulador nem Termux; o próximo passo é rodar a CLI em um Termux padrão e
 confirmar o resultado com e sem o JDK no PATH.
