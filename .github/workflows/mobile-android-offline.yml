@@ -1,0 +1,41 @@
+name: Android and Termux offline checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'mobile/android/aab-verification/**'
+      - 'mobile/android/termux-preflight/**'
+      - '.github/workflows/mobile-android-offline.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/android/aab-verification/**'
+      - 'mobile/android/termux-preflight/**'
+      - '.github/workflows/mobile-android-offline.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  offline-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Check Termux preflight on Linux and synthetic layouts
+        run: |
+          python3 --version
+          python3 -B -m unittest discover -s mobile/android/termux-preflight -v
+      - name: Check AAB verifier with synthetic fixtures and disposable certificates
+        run: |
+          export PATH="${JAVA_HOME_21_X64:?OpenJDK 21 is required}/bin:$PATH"
+          command -v java keytool
+          java --version
+          python3 -B -m unittest discover -s mobile/android/aab-verification -p 'test_*.py' -v
