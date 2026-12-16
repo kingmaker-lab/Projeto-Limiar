@@ -1,0 +1,54 @@
+{
+  "experiment": "GEN-EXP-001",
+  "source_commit": "ba6f85aec3582c995520e0adf4c1aa7e4ffe59c0",
+  "workload": {
+    "tasks": 96,
+    "words": 262144,
+    "seed": "42",
+    "budget_bytes": 4194304
+  },
+  "binary_sha256": "f900bb5e67a7ed8ae650bea611d5bdd7090a7d614b6dc0e99c21e3f30414d636",
+  "os": "Linux",
+  "arch": "x86_64",
+  "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+  "visible_logical_cpus": 9,
+  "affinity_cpu_count": 9,
+  "order": [
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB",
+    "AB",
+    "BA",
+    "BA",
+    "AB"
+  ],
+  "timeout_per_process_s": 5,
+  "total_deadline_s": 120,
+  "warmups": "AB",
+  "cgroup_before": {
+    "quotas": [
+      {
+        "level_from_self": 0,
+        "cpu_max": null
+      }
+    ],
+    "cpu_stat": null
+  }
+}
