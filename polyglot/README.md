@@ -55,7 +55,7 @@ O [roteiro de auditoria climática](experiments/climate-audit/) conecta Gaia, He
 
 Consulte o [contrato CLI](CONTRATO-CLI.md) e a [metodologia dos benchmarks](benchmarks/README.md). O CI registra as versões instaladas dos pacotes Debian. Os pacotes disponíveis na distribuição podem receber atualizações entre execuções.
 
-## Ferramentas 026–029 · bancada
+## Ferramentas 026–030 · bancada
 
 | Projeto | Linguagem | Aplicação |
 | --- | --- | --- |
@@ -63,6 +63,7 @@ Consulte o [contrato CLI](CONTRATO-CLI.md) e a [metodologia dos benchmarks](benc
 | [027 · AVD Preflight](027-avd-preflight-python/) | Python | Verifica pré-requisitos visíveis para uma bancada AVD, sem iniciar emulador |
 | [028 · Mediana](028-mediana-python/) | Python | Valida pares balanceados AB/BA e resume diferenças de latência |
 | [029 · Rastro de Integração](029-rastro-integracao-node/) | JavaScript | Separa a evidência de CI, deploy e teste funcional |
+| [030 · Visibilidade](030-visibilidade-shell/) | Shell | Conta sockets da visão local sem expor endpoints nem atribuir causa |
 
 Execute `sh polyglot/test-bancada.sh` na raiz. Testes sintéticos não
 validam Android físico nem inventariam o estado de um computador remoto.

@@ -206,7 +206,7 @@ jobs:
         working-directory: polyglot/008-pulse-kotlin
 
   toolbench:
-    name: Bancada offline 026–029
+    name: Bancada offline 026–030
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -217,3 +217,4 @@ jobs:
           python3 --version
           node --version
           sh polyglot/test-bancada.sh
+          python3 -I -B polyglot/027-avd-preflight-python/main.py --json
