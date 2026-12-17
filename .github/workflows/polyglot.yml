@@ -204,3 +204,16 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - run: gradle --no-daemon testDebugUnitTest assembleDebug
         working-directory: polyglot/008-pulse-kotlin
+
+  toolbench:
+    name: Bancada offline 026–029
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - run: |
+          python3 --version
+          node --version
+          sh polyglot/test-bancada.sh

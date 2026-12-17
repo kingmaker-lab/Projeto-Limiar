@@ -1,6 +1,6 @@
 # Operação Polyglot
 
-Vinte e cinco aplicações independentes do Projeto Limiar, cada uma implementada e testada na sua linguagem. Os guias por projeto indicam os requisitos, o comando de execução e a suíte local. Instale só a ferramenta do projeto que for usar.
+Aplicações independentes do Projeto Limiar, cada uma implementada e testada na sua linguagem. Os guias por projeto indicam os requisitos, o comando de execução e a suíte local. Instale só a ferramenta do projeto que for usar.
 
 | Projeto | Linguagem | Aplicação |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Vinte e cinco aplicações independentes do Projeto Limiar, cada uma implementad
 | [014 · Chronos](014-chronos-lua/) | Lua | Eventos, missões e NPCs determinísticos |
 | [015 · Gaia](015-gaia-python/) | Python | Agregação climática mensal e anomalias |
 
-O [workflow](../.github/workflows/polyglot.yml) roda um job por linguagem. As aplicações de terminal usam Debian 13 no CI. O Android usa o SDK em um runner Ubuntu, sem emulador. Consulte os [resultados e limites da verificação local](VERIFICACAO.md).
+O [workflow](../.github/workflows/polyglot.yml) roda as suítes por projeto e por linguagem. As aplicações de terminal usam Debian 13 no CI. O Android usa o SDK em um runner Ubuntu, sem emulador. Consulte os [resultados e limites da verificação local](VERIFICACAO.md).
 
 A [licença MIT](LICENSE) cobre os arquivos da operação.
 
@@ -54,3 +54,15 @@ O [roteiro de auditoria climática](experiments/climate-audit/) conecta Gaia, He
 | Arquitetura e fundamentos | Nexum, Hephaestus, Daedalus |
 
 Consulte o [contrato CLI](CONTRATO-CLI.md) e a [metodologia dos benchmarks](benchmarks/README.md). O CI registra as versões instaladas dos pacotes Debian. Os pacotes disponíveis na distribuição podem receber atualizações entre execuções.
+
+## Ferramentas 026–029 · bancada
+
+| Projeto | Linguagem | Aplicação |
+| --- | --- | --- |
+| [026 · Pressão](026-pressao-shell/) | Shell | Mede CPU, memória e I/O bloqueados no intervalo PSI local |
+| [027 · AVD Preflight](027-avd-preflight-python/) | Python | Verifica pré-requisitos visíveis para uma bancada AVD, sem iniciar emulador |
+| [028 · Mediana](028-mediana-python/) | Python | Valida pares balanceados AB/BA e resume diferenças de latência |
+| [029 · Rastro de Integração](029-rastro-integracao-node/) | JavaScript | Separa a evidência de CI, deploy e teste funcional |
+
+Execute `sh polyglot/test-bancada.sh` na raiz. Testes sintéticos não
+validam Android físico nem inventariam o estado de um computador remoto.
