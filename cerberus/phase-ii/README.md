@@ -83,4 +83,4 @@ Para iniciar o consumidor, execute `python3 -m cerberus --key operator.key --db 
 - [EXP-CER-II-002 · O Custo da Sobrevivência](docs/experiment-002-recovery-cost.md)
 - [ADR 004 · Comparação de cadências e orçamento de perda](docs/adr/004-cadencias-e-custo-de-recuperacao.md)
 - [Modelos executáveis em Assembly, Java e Pascal](models/README.md)
-
+- [Backup SQLite em C](c-backup/README.md)
