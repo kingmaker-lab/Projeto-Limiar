@@ -1,0 +1,4 @@
+https://app.example.com/ajuda?idioma=pt&tema=claro
+https://APP.example.com:443/ajuda?tema=escuro&modo=leitura#topo
+https://api.example.com:8443/docs
+https://cdn.example.com/arquivo?chave=FICTICIO
