@@ -6,9 +6,15 @@ const css=`
 function Report(){
  return <html lang="pt-BR"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Hélios EXP-001 · Continuidade durante a recuperação</title><style>{css}</style></head>
  <body><main><nav><a href="/">← HÉLIOS</a> EXP-001 / N4020</nav>
- <small>RESULTADO PARCIAL · CERBERUS</small>
- <h1>Quanto custa continuar atendendo durante uma falha?</h1>
- <p>A deduplicação persistente impediu que o pedido 61 produzisse dois efeitos. O produtor continuou atendendo, mas as consultas independentes ficaram mais lentas nos quatro blocos durante a drenagem da fila protegida.</p>
+ <small>REPETIÇÃO LOCAL · 22 DE DEZEMBRO DE 2026</small>
+ <h1>A proteção evitou duplicações nas três campanhas</h1>
+ <p>Em 48 rodadas no mesmo Celeron N4020, o consumidor interrompido repetiu o efeito 61 nas 12 falhas sem proteção. Nas 12 falhas protegidas, nenhuma duplicação. Não houve perdas entre os 9.600 eventos. As 96 mil consultas locais compartilham as mesmas rodadas.</p>
+ <table><thead><tr><th>Indicador</th><th>Piloto</th><th>Rep. 1</th><th>Rep. 2</th></tr></thead><tbody>
+ <tr><th>Duplicações sem proteção</th><td>4</td><td>4</td><td>4</td></tr><tr><th>Duplicações com proteção</th><td>0</td><td>0</td><td>0</td></tr><tr><th>Fora da janela</th><td>0/8</td><td>2/8</td><td>0/8</td></tr><tr><th>Recuperação (ms)</th><td>539,389</td><td>763,212</td><td>743,375</td></tr><tr><th>Drenagem (ms)</th><td>198,553</td><td>360,597</td><td>336,525</td></tr><tr><th>Δ CPU (ms)</th><td>23,899</td><td>20,599</td><td>4,616</td></tr>
+ </tbody></table>
+ <p>Os tempos de recuperação e drenagem são medianas de quatro falhas protegidas por campanha. Δ CPU mede o custo mediano pareado da proteção sem falha. A janela termina 1,99 s após o início da carga. Se a fila esvazia mais tarde, parte da recuperação ocorre sem novas chegadas.</p><p>Os cálculos do piloto coincidiram exatamente com o resumo publicado. A primeira repetição excedeu a janela nos blocos 1 com proteção (2,678 s) e 2 sem proteção (3,276 s). O analisador original rejeitou essa campanha. A segunda passou integralmente. Na drenagem protegida, a mediana das diferenças de p95 foi +0,033 ms no piloto (4 pares), +0,980 ms na primeira repetição (3 pares válidos) e −0,329 ms na segunda (4 pares). O efeito na latência permanece inconclusivo. A integridade se repetiu para a falha após o commit e antes da confirmação. Outra máquina, falha do produtor, rede e carga sustentada ainda precisam de testes.</p>
+ <a href={repo+'/replica'}>Dados, scripts e auditoria ↗</a> · <a href={repo+'/replica/modelos.md'}>Modelos das oito frentes ↗</a>
+ <h2>Piloto original · 21 de dezembro</h2>
  <section>{[['0 de 800','efeitos perdidos ou duplicados com proteção e falha'],['539,39 ms','da interrupção até a fila vazia'],['198,55 ms','da prontidão até a fila vazia']].map(([n,t])=><article key={n}><b>{n}</b>{t}</article>)}</section>
  <h2>O que mudou com a proteção?</h2>
  <table><thead><tr><th>Durante a falha</th><th>Sem proteção</th><th>Com proteção</th></tr></thead>
