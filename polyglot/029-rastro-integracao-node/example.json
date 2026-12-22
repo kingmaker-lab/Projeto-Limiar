@@ -1,0 +1,17 @@
+{
+  "git": {
+    "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ci": "passed"
+  },
+  "deployment": {
+    "environment": "preview",
+    "version": "fixture-01",
+    "status": "ready",
+    "gitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "smoke": {
+    "environment": "preview",
+    "version": "fixture-01",
+    "status": "passed"
+  }
+}
