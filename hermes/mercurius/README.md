@@ -192,3 +192,29 @@ com `pg_dump`, remove o volume de origem e restaura o backup em um
 cluster novo com `pg_restore`. A evidência registra o tamanho e SHA-256
 do backup, além dos snapshots antes da perda, após restaurar e após retomar.
 [Relatório e evidência](results/c03-backup-restore.md)
+
+## Vitrine independente do Render (2027)
+
+Gere o acervo estático somente após a validação offline. O processo não usa
+PostgreSQL, credenciais, dependências npm ou chamadas de rede:
+
+```sh
+node --test verify-archive.test.mjs build-static-archive.test.mjs
+node build-static-archive.mjs dist-archive
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist-archive
+```
+
+A saída contém `index.html`, `style.css`, `report.json` e `_headers`
+para Cloudflare Workers Static Assets, sem função de runtime nem banco
+conectado. O JSON preserva o relatório histórico de 03/12/2026, a revisão
+original, o SHA-256 de evidência e o escopo da verificação offline. Não
+representa telemetria atual. A geração verifica os oito arquivos fixados
+antes de gravar a saída; arquivos alterados ou ausentes interrompem o build.
+
+Para repetir a execução real, mantenha o piloto e os runners descritos
+acima: PostgreSQL 17 isolado e descartável (local ou em CI), nunca o banco
+hospedado de produção. O PostgreSQL gratuito do Render é temporário. O
+relatório estático continua disponível independentemente dessa instância.
+Para uma nova edição, preserve a evidência anterior, atualize os arquivos
+fixados e as referências de proveniência, execute os testes e publique
+somente a versão validada. Não confunda o acervo histórico com nova medição.
