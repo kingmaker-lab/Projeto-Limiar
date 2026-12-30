@@ -1,69 +1,147 @@
 import React,{useEffect,useRef} from 'react'
-import * as T from 'three'
-const tau=Math.PI*2,{sin,cos}=Math
-function solar(c){
- const n=c.width=c.height=640,g=c.getContext('2d'),im=g.createImageData(n,n)
- let seed=8;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const a=Float32Array.from({length:65536},rand),at=(x,y)=>a[(x&255)+256*(y&255)]
- function noise(x,y){
- let i=Math.floor(x),j=Math.floor(y);x-=i;y-=j;x*=x*(3-2*x);y*=y*(3-2*y)
- return (at(i,j)*(1-x)+at(i+1,j)*x)*(1-y)+(at(i,j+1)*(1-x)+at(i+1,j+1)*x)*y}
- for(let i=0;i<n*n;i++){
- let x=i%n/n*12,y=i/n/n*12,u=x+noise(x,y)*.7,v=y+noise(y,x)*.7
- let f=noise(u,v)*.34+noise(u*3,v*3)*.24+noise(u*9,v*9)*.18+noise(u*23,v*23)*.15+rand()*.09
- let h=Math.max(0,(f-.22)*2.1)
- im.data.set([125+h*192,15+145*h*h,4+68*h**4,255],4*i)
- }g.putImageData(im,0,0)
+import {makeCloud} from './orbits'
+
+const lowPower=()=> (navigator.hardwareConcurrency||4)<=2 || (navigator.deviceMemory||8)<=4
+
+// One clock per visible scene. A paused, hidden or offscreen scene schedules no frames.
+function clock(element,state,frame,resize){
+  let raf=0,last=null,visible=false,dirty=true,time=0,x=0,y=0,tx=0,ty=0,load=0
+  const fps=lowPower()?30:60
+  function schedule(){
+    if(!raf&&visible&&!document.hidden&&(dirty||!state.current.lite))raf=requestAnimationFrame(update)
+  }
+  function update(now){
+    raf=0
+    const still=state.current.lite
+    const delay=1000/(load>5?24:fps)
+    if(last!==null&&!dirty&&now-last<delay-1){schedule();return}
+    const dt=last===null?0:Math.min(.075,Math.max(0,now-last)*.001)
+    last=now;dirty=false
+    if(!still)time+=dt
+    const mix=1-Math.exp(-dt*6.2)
+    x+=(tx-x)*mix;y+=(ty-y)*mix
+    const begin=performance.now()
+    frame(time,dt,still?0:x,still?0:y)
+    load=Math.min(12,Math.max(0,load+(performance.now()-begin>12?1:-.03)))
+    schedule()
+  }
+  function wake(){dirty=true;schedule()}
+  function changed(){
+    if(!visible||document.hidden){cancelAnimationFrame(raf);raf=0;last=null}
+    element.classList.toggle('sleep',!visible||document.hidden)
+    wake()
+  }
+  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;changed()})
+  const ro=new ResizeObserver(()=>{resize();wake()})
+  function move(e){
+    if(e.pointerType==='touch'||state.current.lite)return
+    const box=element.getBoundingClientRect()
+    tx=(e.clientX-box.left)/box.width-.5;ty=(e.clientY-box.top)/box.height-.5
+  }
+  function leave(){tx=ty=0}
+  io.observe(element);ro.observe(element)
+  element.addEventListener('pointermove',move,{passive:true})
+  element.addEventListener('pointerleave',leave)
+  document.addEventListener('visibilitychange',changed)
+  state.current.wake=wake
+  return ()=>{
+    io.disconnect();ro.disconnect();cancelAnimationFrame(raf)
+    element.removeEventListener('pointermove',move)
+    element.removeEventListener('pointerleave',leave)
+    document.removeEventListener('visibilitychange',changed)
+    state.current.wake=null
+  }
 }
-export function Star({lite}){
- const ref=useRef()
- useEffect(()=>{
- let el=ref.current,tex=document.createElement('canvas');solar(tex);el.append(tex)
- let stop=()=>{}
- if(!lite)try{
- const r=new T.WebGLRenderer({alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.1,20)
- cam.position.z=3.65;r.setSize(navigator.hardwareConcurrency<=4?440:800,navigator.hardwareConcurrency<=4?440:800,false)
- const map=new T.CanvasTexture(tex);map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.repeat.x=2
- const sun=new T.Mesh(new T.SphereGeometry(1,80,48),new T.MeshBasicMaterial({map}));scene.add(sun)
- let frame,last=-100
- function tick(t){frame=requestAnimationFrame(tick);if(t-last<45||scrollY>innerHeight)return;last=t;sun.rotation.y=t*.000032+scrollY*.001;sun.rotation.z=.36;r.render(scene,cam)}
- tick(0);el.replaceChildren(r.domElement)
- stop=()=>{cancelAnimationFrame(frame);map.dispose();sun.geometry.dispose();sun.material.dispose();r.dispose()}
- }catch{}
- return ()=>{stop();el.replaceChildren()}
- },[lite])
- return <div className="system"><div className="orbit"/><div className="corona"/><div className="star" ref={ref}/><i/><i/><i/></div>
+
+export function Star({lite,names,select}){
+  const ref=useRef(),canvas=useRef(),state=useRef({lite})
+  useEffect(()=>{
+    const element=ref.current, surface=canvas.current
+    let sun,disposed=false,loading=false
+    function size(){sun?.resize(surface.clientWidth)}
+    function fallback(){surface.classList.remove('ready')}
+    function load(){
+      loading=true
+      import('./star').then(m=>m.makeSun(surface,lowPower())).then(obj=>{
+        if(disposed){obj?.dispose();return}
+        sun=obj;size();state.current.wake?.()
+      }).catch(()=>{state.current.lite=true;fallback()})
+    }
+    function draw(time,dt,x,y){
+      if(!sun){
+        if(!state.current.lite&&!loading)load()
+        return
+      }
+      sun.draw(time,x,y)
+      if(!surface.classList.contains('ready'))surface.classList.add('ready')
+    }
+    surface.addEventListener('webglcontextlost',fallback)
+    const stop=clock(element,state,draw,size)
+    return ()=>{disposed=true;stop();surface.removeEventListener('webglcontextlost',fallback);sun?.dispose()}
+  },[])
+  useEffect(()=>{state.current.lite=lite;state.current.wake?.()},[lite])
+  return <div ref={ref} className="system" role="group" aria-label="Órbitas das oito frentes">
+    <div className="ecliptic"/>
+    <div className="corona"/>
+    <div className="star"><canvas ref={canvas} aria-hidden="true"/></div>
+    <svg className="graticule" viewBox="-250 -250 500 500" aria-hidden="true" fill="none">
+      <circle r="233" strokeDasharray=".55 4.33" strokeWidth="4" opacity=".57"/>
+      <circle r="223" strokeWidth=".55" opacity=".45"/>
+      <circle r="213" strokeWidth=".7" opacity=".52"/>
+      <circle r="185" strokeWidth=".45" strokeDasharray="1 4" opacity=".7"/>
+      <path d="M-249 0h35M214 0h35M0 -249v34M0 214v35" strokeWidth=".65"/>
+      <circle className="track" r="222" strokeWidth="1.4" pathLength="360" strokeDasharray="17 64 3 96"/>
+    </svg>
+    <div className="sweep"><i/></div>
+    {names.map((name,i)=>{
+      const angle=(i-1.5)*Math.PI/4, x=Math.cos(angle), y=Math.sin(angle)
+      return <button key={name} className="node" aria-label={'Explorar '+name}
+        style={{left:(50+42.6*x)+'%',top:(50+42.6*y)+'%','--x':(x*23)+'px','--y':(y*23)+'px'}}
+        onClick={()=>select(i)}><span>0{i+1}</span><b>{name}</b></button>
+    })}
+  </div>
 }
-export function Shape({id,lite}){
- const ref=useRef()
- useEffect(()=>{
- const c=ref.current,g=c.getContext('2d'),n=lite?1400:3200
- let frame,last=-90,px=0,py=0
- c.onpointermove=e=>{px=e.offsetX/c.clientWidth-.5;py=e.offsetY/c.clientHeight-.5;if(lite)draw(0)}
- function draw(ms){
- if(!lite)frame=requestAnimationFrame(draw)
- if(ms&&(scrollY<innerHeight*.2||scrollY>innerHeight*9.2))return; if(ms-last< forty()&&ms)return
- last=ms
- let t=lite?.65:ms*.00045,rot=t*.55+px*2+scrollY*.0009,tilt=.36+py
- g.clearRect(0,0,700,700);g.fillStyle=getComputedStyle(c).color
- for(let i=0;i<n;i++){
- let a=i/n*tau,b=i*2.39996,x=0,y=0,z=0,w=0,r=0
- switch(id){
- case 0:r=1+.13*cos(b);x=r*cos(3*a);y=r*sin(3*a);z=.13*sin(b);if(i%3===1)[x,z]=[z,x];if(i%3===2)[y,z]=[z,y];break
- case 1:r=Math.sqrt(i/n);x=.82*r*cos(b)*(1-.25*r*sin(b));y=r*sin(b)+.3*Math.abs(x)**2;z=.6*(1-r*r)+.06*sin(18*r-t*5);break
- case 2:x=cos(5*a+t);y=sin(4*a);z=.7*sin(3*a+t);break
- case 3:r=.85+.26*cos(3*a+t)+.06*sin(b);x=r*cos(2*a);y=r*sin(2*a);z=.48*sin(3*a+t)+.09*cos(b);break
- case 4:{let k=i%7/7*tau,u=(i*7/n)%1,s=(i%2)?.68:1;r=s*(1-u)+u*(s===1?0:1);x=r*cos(k);z=r*sin(k);y=s===1?u*1.25-.4:-.85+.45*u;break}
- case 5:{let v=[0,1,2,3].map(j=>j===i%4?2*i/n-1:((i>>j+2)&1?1:-1));[x,y,z,w]=v;[x,w]=[x*cos(t)-w*sin(t),w*cos(t)+x*sin(t)];r=1.85/(3.8-w);x*=r;y*=r;z*=r;break}
- case 6:x=2*i/n-1;y=.45*sin(4*Math.abs(x)-t*3)+.53*Math.abs(x);z=.47*sin(b)*(1-Math.abs(x))+.25*sin(x*7+t);break
- case 7:r=Math.sqrt(i/n);x=r*cos(b+t);z=r*sin(b+t);y=.85*Math.sin(2*b+2*t)*r+.22*sin(12*r-t*4);break
- }
- let h=x*cos(rot)+z*sin(rot),d=z*cos(rot)-x*sin(rot),v=y*cos(tilt)-d*sin(tilt),depth=d*cos(tilt)+y*sin(tilt),k=225/(1-.16*depth)
- g.globalAlpha=Math.max(.12,Math.min(1,.56+.37*depth));g.fillRect(350+k*h,350+k*v,2.5+depth,2.5+depth)
- }
- }
- function forty(){return navigator.hardwareConcurrency<=4?65:40}
- draw(0);return()=>{cancelAnimationFrame(frame);c.onpointermove=null}
- },[id,lite])
- return <canvas ref={ref} width="700" height="700" aria-hidden="true"/>
+
+export function Shape({id,lite,color,scale}){
+  const ref=useRef(),state=useRef({id,lite,color,scale})
+  useEffect(()=>{
+    const canvas=ref.current,ctx=canvas.getContext('2d')
+    const small=lowPower(),count=small?1560:3456
+    const cloud=makeCloud(count)
+    let size=0,zoom=.5,previousId=-1,from,to,hue,mix=1
+    function resize(){
+      size=Math.max(160,Math.min(small?510:820,Math.round(canvas.clientWidth*Math.min(1.6,devicePixelRatio))))
+      if(canvas.width!==size)canvas.width=canvas.height=size
+    }
+    function draw(t,dt,x,y){
+      const {id,lite,color,scale}=state.current
+      cloud.select(id,lite)
+      zoom+=(scale-zoom)*(lite?1:1-Math.exp(-dt*9))
+      const points=cloud.project(t,dt,x,y,zoom,lite)
+      ctx.clearRect(0,0,size,size)
+      if(previousId!==id){
+        previousId=id
+        to=color.slice(1).match(/../g).map(hex=>parseInt(hex,16))
+        from=hue||to
+        mix=hue?0:1
+      }
+      mix=lite?1:Math.min(1,mix+dt/.5)
+      hue=mix===1?to:to.map((v,i)=>Math.round(from[i]+mix*(v-from[i])))
+      ctx.fillStyle=mix===1?color:'rgb('+hue.join(',')+')'
+      const width=Math.max(1.2,size*(small?.0041:.0034))
+      // Keep the inner loop free of geometry allocation, DOM lookups and trigonometry.
+      for(let j=0;j<points.length;j+=3){
+        const d=points[j+2],r=Math.max(1,width*(.94+.49*d))
+        ctx.globalAlpha=Math.max(.15,Math.min(1,.66+.48*d))
+        ctx.fillRect(Math.round(points[j]*size),Math.round(points[j+1]*size),r,r)
+      }
+      ctx.fillStyle='#fff'
+      ctx.globalAlpha=.88
+      for(let j=0;j<points.length;j+=93)ctx.fillRect(points[j]*size,points[j+1]*size,width,width)
+    }
+    resize()
+    return clock(canvas,state,draw,resize)
+  },[])
+  useEffect(()=>{Object.assign(state.current,{id,lite,color,scale});state.current.wake?.()},[id,lite,color,scale])
+  return <canvas ref={ref} width="500" height="500" aria-hidden="true"/>
 }
