@@ -22,6 +22,7 @@ Os relatórios incluem os dados e comandos de reprodução. No commit `bc93223`,
 
 - [EXP-CER-II-001: snapshot SQLite, âncora e recuperação](../cerberus/phase-ii/docs/experiment-001-snapshot.md): testes de correção, sem métricas N4020.
 - [EXP-CER-II-002: O Custo da Sobrevivência](../cerberus/phase-ii/docs/experiment-002-recovery-cost.md): desenho pré-registrado, comparações entre estratégias, instrumentação e perfil smoke CI. **A coleta no N4020 ainda não foi executada**.
+- [Conferência de encerramento · smoke de 31/12](cerberus/2026-12-31-smoke/README.md): 47 testes e sete braços sintéticos em Linux isolado (não N4020), evidência e análise arquivadas.
 - [ADR 004](../cerberus/phase-ii/docs/adr/004-cadencias-e-custo-de-recuperacao.md): hipótese, alternativas, limitações e critérios de reavaliação.
 
 ## HÉLIOS · Integridade e recuperação sob falhas
