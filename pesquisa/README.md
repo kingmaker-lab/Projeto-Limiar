@@ -23,3 +23,20 @@ Os relatórios incluem os dados e comandos de reprodução. No commit `bc93223`,
 - [EXP-CER-II-001: snapshot SQLite, âncora e recuperação](../cerberus/phase-ii/docs/experiment-001-snapshot.md): testes de correção, sem métricas N4020.
 - [EXP-CER-II-002: O Custo da Sobrevivência](../cerberus/phase-ii/docs/experiment-002-recovery-cost.md): desenho pré-registrado, comparações entre estratégias, instrumentação e perfil smoke CI. **A coleta no N4020 ainda não foi executada**.
 - [ADR 004](../cerberus/phase-ii/docs/adr/004-cadencias-e-custo-de-recuperacao.md): hipótese, alternativas, limitações e critérios de reavaliação.
+
+## HÉLIOS · Integridade e recuperação sob falhas
+
+- [EXP-001: piloto e duas repetições no N4020](helios/exp-001/replica/README.md): 48 rodadas, 9.600 eventos, 96.000 leituras; 12 duplicações sem proteção, zero com proteção e zero perdas. Duas falhas excederam 1,99 s. A latência permanece inconclusiva. Os resultados não cobrem outras classes de falha, cargas sustentadas ou máquinas.
+- [Modelos e critérios de validação das oito frentes](helios/exp-001/replica/modelos.md).
+
+### Conferência de encerramento de 2026 · 31/12
+
+Na revisão de origem `38020965ca016388c5fb0dbb7d0b78f40510b679`, em checkout isolado Linux, conferimos os dados existentes, sem iniciar novas campanhas físicas:
+
+| Frente | Verificação | Resultado |
+| --- | --- | --- |
+| Hélios EXP-001 | Dois manifestos SHA-256; análise do piloto e auditoria das três campanhas | 15 hashes conferidos; dois relatórios idênticos aos versionados |
+| Prometheus | `make reproduce-prometheus-paired reproduce-prometheus-factorial` | 12 hashes conferidos; oito saídas regeneradas idênticas às arquivadas |
+| Ouroboros Fase II | `python3 -B -m unittest ouroboros.phase2.test_lab -v`; recontagem dos quatro JSONs dos ensaios diferencial e linear | Cinco testes aprovados; máximos, limiares e cinco cruzamentos de dois bits coincidem com a [tabela publicada](../ouroboros/phase2/README.md#resultados-e-conclusões) |
+
+Esta conferência reproduz cálculos de registros já coletados, não é uma coleta nova nem validação física independente. Permanecem as limitações documentadas: latência inconclusiva em Hélios, limiar exploratório de Prometheus não reproduzido no fatorial e ausência de prova de segurança ou equivalência em Ouroboros.
