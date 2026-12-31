@@ -14,12 +14,14 @@ O Limiar investiga o que arquiteturas compactas conseguem fazer sob restrições
 | **CERBERUS Fase II** · Resiliência de software | Como validar, ativar, auditar e recuperar configurações e o próprio banco após falhas, sem perder consistência? | [AEGIS/ATLAS/PHOENIX e EXP-CER-II-001/002 de snapshot e custo](cerberus/phase-ii/README.md) |
 | **OUROBOROS Fase II** · O Limiar da Serpente | Que propriedades uma rede de Feistel de 16 bits apresenta em condições experimentais controladas? | [Laboratório offline, dados sintéticos e roteiro de reprodução](ouroboros/phase2/README.md) |
 | **JANUS** · Beyond Language | Uma arquitetura compacta consegue representar significado, interpretar contexto e produzir inferências verificáveis sem depender de um LLM em execução? | [Protocolo, hipóteses e roadmap](janus/README.md) |
+| **HÉLIOS** · Engenharia resiliente | Como preservar efeitos corretos e recuperar a carga após falhas sob limites computacionais? | [EXP-001: piloto e duas réplicas](pesquisa/helios/exp-001/replica/README.md) · [Critérios de evidência](pesquisa/helios/exp-001/replica/modelos.md) |
 | **HERMES** · Mercurius | Como preservar idempotência, auditoria e recuperação na conciliação fiscal sintética? | [CLI e metodologia](hermes/mercurius/README.md) · [Resultados do lote](hermes/mercurius/results/batch-2301.md) |
 | **HORIZON** · Cobertura de observação | Como distinguir uma janela silenciosa de uma janela sem dados suficientes? | [Piloto no N4020](horizon/001/README.md) · [Plano do ensaio pareado](horizon/001/PAIRED-PILOT.md) |
 | **PROMETHEUS** · Checkpoints e recuperação | Quando o custo de gravar o estado compensa o trabalho preservado após uma interrupção? | [Campanhas pareada e fatorial](experiments/checkpoint/README.md) |
 
 ## Evidências e limites
 
+- **Hélios EXP-001:** em 48 rodadas no N4020, 9.600 eventos e 96.000 leituras, houve 12 efeitos duplicados sem proteção e nenhum com proteção, sem perdas. Duas falhas excederam a janela de 1,99 s; o efeito na latência é inconclusivo. [Dados e limites](pesquisa/helios/exp-001/replica/README.md).
 - **Horizon 001:** 72 de 72 marcadores locais chegaram antes do corte no N4020, sem carga induzida. O classificador distinguiu janelas vazias com confirmação de janelas sem confirmação. A próxima etapa sob carga está planejada e ainda não foi executada. O ensaio não mediu a cobertura de um coletor de segurança.
 - **Prometheus:** o cruzamento exploratório perto de 157 KiB não se reproduziu na campanha fatorial. As duas evidências e os comandos de reprodução continuam disponíveis lado a lado.
 - **Hermes:** o [acervo Mercurius pode ser verificado offline](hermes/mercurius/README.md#conferir-os-relatórios-arquivados-sem-o-render). Essa conferência não consulta o banco hospedado nem verifica se o Render responde agora.
