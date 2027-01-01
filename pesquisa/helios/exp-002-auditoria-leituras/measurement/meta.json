@@ -1,0 +1,63 @@
+{
+  "utc": "2027-01-01T16:46:37+00:00",
+  "mode": "cloud",
+  "seed": 20270101,
+  "seconds": 3,
+  "blocks": 1,
+  "schedule": [
+    {
+      "block": 0,
+      "cap": 0,
+      "fault": true,
+      "protected": false
+    },
+    {
+      "block": 1,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    }
+  ],
+  "model": "AMD EPYC 9V45 96-Core Processor",
+  "kernel": "6.18.64",
+  "cpu_affinity": 9,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "fs_block_bytes": 4096,
+  "filesystem": "ext2/ext3",
+  "sources": {
+    "trial.py": "155c192f4f2a255a4a23c714a8d90ba986bf1ef4a0c3a557a55dcf4f415606f8",
+    "run.py": "ed0ded4197bc892eee62b3c80e9ab330fd11da2ac37af984b26eaf6f10ade9e9",
+    "analyze.py": "b4392fb646e210fa9c2a4e7dfb291694c7169f4cc819fd3c2bcb52febc5ec473"
+  }
+}
