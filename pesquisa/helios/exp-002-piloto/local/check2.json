@@ -1,0 +1,35 @@
+{
+  "utc": "2027-01-01T14:35:54+00:00",
+  "preflight": [
+    {
+      "x86_pkg_temp": 67.0,
+      "TCPU": 68.0
+    },
+    {
+      "x86_pkg_temp": 63.0,
+      "TCPU": 61.0
+    },
+    {
+      "x86_pkg_temp": 64.0,
+      "TCPU": 62.0
+    },
+    {
+      "x86_pkg_temp": 63.0,
+      "TCPU": 63.0
+    },
+    {
+      "x86_pkg_temp": 63.0,
+      "TCPU": 62.0
+    },
+    {
+      "x86_pkg_temp": 63.0,
+      "TCPU": 62.0
+    },
+    {
+      "x86_pkg_temp": 62.0,
+      "TCPU": 61.0
+    }
+  ],
+  "idle_fraction": 0.7252559726962458,
+  "reason": "busy_before"
+}
