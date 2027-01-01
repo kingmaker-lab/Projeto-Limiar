@@ -1,0 +1,243 @@
+{
+  "utc": "2027-01-01T14:30:25+00:00",
+  "mode": "cloud",
+  "seed": 20270101,
+  "seconds": 4,
+  "blocks": 6,
+  "schedule": [
+    {
+      "block": 0,
+      "cap": 0,
+      "fault": true,
+      "protected": false
+    },
+    {
+      "block": 1,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 1,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 2,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 3,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 4,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 5,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 200,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 0,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 200,
+      "fault": false,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 0,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 150,
+      "fault": true,
+      "protected": true
+    },
+    {
+      "block": 6,
+      "cap": 150,
+      "fault": false,
+      "protected": true
+    }
+  ],
+  "model": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+  "kernel": "6.18.67",
+  "cpu_affinity": 1,
+  "python": "3.9.25",
+  "sqlite": "3.40.0",
+  "fs_block_bytes": 4096,
+  "filesystem": "xfs",
+  "sources": {
+    "trial.py": "080ebe620556f8bc3762af134d54907c207dc433b7e264a82c0f8b002303b7c1",
+    "run.py": "ed0ded4197bc892eee62b3c80e9ab330fd11da2ac37af984b26eaf6f10ade9e9",
+    "analyze.py": "b4392fb646e210fa9c2a4e7dfb291694c7169f4cc819fd3c2bcb52febc5ec473"
+  }
+}

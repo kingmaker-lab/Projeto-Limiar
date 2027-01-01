@@ -1,0 +1,1 @@
+Vercel sandbox · runtime Python 3.13.1 sem _sqlite3. A primeira invocação parou na importação antes da criação do diretório ou de qualquer rodada. Usado /usr/bin/python3 com SQLite 3.40.0. Removido strict=True de zip após checagem das dimensões para compatibilidade com 3.9.
