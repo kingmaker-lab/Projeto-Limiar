@@ -1,0 +1,149 @@
+{
+  "controls": {
+    "bell_then_product": [
+      2,
+      4
+    ],
+    "complex_phase_bell_then_product": [
+      2,
+      4
+    ],
+    "preserved_bell": [
+      2,
+      2
+    ],
+    "product_then_bell_different_input": [
+      4,
+      2
+    ],
+    "two_swaps_identity": [
+      4,
+      4
+    ]
+  },
+  "controls_denominator": 4,
+  "enumerations": [
+    {
+      "denominator": 4,
+      "dimension": 4,
+      "functions": 4,
+      "inverse_basis_checks": 64,
+      "m": 1,
+      "ordered_pairs": 16,
+      "outcomes": {
+        "disentangled": 4,
+        "entangled_after_two": 4,
+        "equal": 12,
+        "increased_purity": 4,
+        "product_after_two": 12
+      },
+      "purity_transition_counts": [
+        {
+          "chains": 4,
+          "first_numerator": 2,
+          "second_numerator": 2
+        },
+        {
+          "chains": 4,
+          "first_numerator": 2,
+          "second_numerator": 4
+        },
+        {
+          "chains": 8,
+          "first_numerator": 4,
+          "second_numerator": 4
+        }
+      ]
+    },
+    {
+      "denominator": 16,
+      "dimension": 16,
+      "functions": 256,
+      "inverse_basis_checks": 1048576,
+      "m": 2,
+      "ordered_pairs": 65536,
+      "outcomes": {
+        "disentangled": 4704,
+        "entangled_after_two": 59808,
+        "equal": 13888,
+        "increased_purity": 51648,
+        "product_after_two": 5728
+      },
+      "purity_transition_counts": [
+        {
+          "chains": 576,
+          "first_numerator": 4,
+          "second_numerator": 4
+        },
+        {
+          "chains": 3456,
+          "first_numerator": 4,
+          "second_numerator": 6
+        },
+        {
+          "chains": 864,
+          "first_numerator": 4,
+          "second_numerator": 8
+        },
+        {
+          "chains": 1152,
+          "first_numerator": 4,
+          "second_numerator": 10
+        },
+        {
+          "chains": 96,
+          "first_numerator": 4,
+          "second_numerator": 16
+        },
+        {
+          "chains": 4608,
+          "first_numerator": 6,
+          "second_numerator": 6
+        },
+        {
+          "chains": 23040,
+          "first_numerator": 6,
+          "second_numerator": 8
+        },
+        {
+          "chains": 4608,
+          "first_numerator": 6,
+          "second_numerator": 10
+        },
+        {
+          "chains": 4608,
+          "first_numerator": 6,
+          "second_numerator": 12
+        },
+        {
+          "chains": 4608,
+          "first_numerator": 8,
+          "second_numerator": 8
+        },
+        {
+          "chains": 4608,
+          "first_numerator": 8,
+          "second_numerator": 16
+        },
+        {
+          "chains": 3072,
+          "first_numerator": 10,
+          "second_numerator": 10
+        },
+        {
+          "chains": 9216,
+          "first_numerator": 10,
+          "second_numerator": 12
+        },
+        {
+          "chains": 1024,
+          "first_numerator": 16,
+          "second_numerator": 16
+        }
+      ]
+    }
+  ],
+  "experiment": "HIDRA-003",
+  "input": "left |0>, right uniform, exact integer amplitude numerators",
+  "schema_version": 1
+}
