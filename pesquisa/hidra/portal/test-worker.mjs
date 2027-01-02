@@ -17,3 +17,18 @@ const head=await worker.fetch(new Request(root,{method:'HEAD'})); assert.equal(h
 const notFound=await worker.fetch(new Request(root+'missing'));assert.equal(notFound.status,404);
 const post=await worker.fetch(new Request(root,{method:'POST'}));assert.equal(post.status,405);assert.equal(post.headers.get('allow'),'GET, HEAD');
 console.log('GET/HEAD/404/405, body, CSP script hash, framing, nosniff, HSTS: OK');
+assert.ok(r.headers.get('content-security-policy').includes("font-src 'self'"));
+const assets=new Set([...html.matchAll(/"(assets\/[\w.-]+\?v=[a-f0-9]{8})"/g)].map(m=>m[1]));
+assert.equal(assets.size,4);
+for(const path of assets){
+ const asset=await worker.fetch(new Request(root+path));
+ assert.equal(asset.status,200);
+ assert.equal(asset.headers.get('content-type'),path.includes('.woff')?'font/woff':'image/webp');
+ assert.match(asset.headers.get('cache-control'),/immutable/);
+ assert.deepEqual(Buffer.from(await asset.arrayBuffer()),readFileSync(new URL(path,import.meta.url)));
+ const head=await worker.fetch(new Request(root+path,{method:'HEAD'}));
+ assert.equal(head.status,200);assert.equal(head.body,null);
+ const unknown=await worker.fetch(new Request(root+path.split('?')[0]));
+ assert.doesNotMatch(unknown.headers.get('cache-control'),/immutable/);
+}
+console.log('Same-origin assets, content types, cache and bytes: OK');

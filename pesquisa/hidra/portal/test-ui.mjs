@@ -8,6 +8,11 @@ class El {
  constructor(dataset={}) {this.dataset=dataset;this.style={};this.attrs={};this.handlers={};this.classes=new Set();this.classList={toggle:(k,v)=>v?this.classes.add(k):this.classes.delete(k)};}
  setAttribute(k,v){this.attrs[k]=v}
  addEventListener(k,v){this.handlers[k]=v}
+ getAttribute(k){return this.attrs[k]}
+ removeAttribute(k){delete this.attrs[k]}
+ contains(other){return this===other}
+ focus(){this.focused=true}
+ getBoundingClientRect(){return {top:this.top??900}}
  click(){this.handlers.click()}
 }
 for(const reduced of [false,true]){
@@ -19,7 +24,24 @@ for(const reduced of [false,true]){
  Object.assign(document,{body,hidden:false,getElementById:k=>{assert.ok(els.has(k));return els.get(k)},querySelectorAll:s=>s==='[data-diff]'?diff:dims,querySelector:()=>new El()});
  let inter;class IntersectionObserver{constructor(cb){inter=cb}observe(){}}
  const reduce=new El();reduce.matches=reduced;
- vm.runInNewContext(src,{document,window:{IntersectionObserver},IntersectionObserver,matchMedia:()=>reduce,Intl});
+ const anchors=Array.from(html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1].matchAll(/href="(#[^"]+)"/g),m=>Object.assign(new El(),{hash:m[1]}));
+ const links=els.get('links'),menu=els.get('menu');
+ links.querySelectorAll=()=>anchors;
+ document.documentElement={scrollHeight:3000};
+ const window=Object.assign(new El(),{IntersectionObserver,innerHeight:700,scrollY:0});
+ const matchMedia=query=>query.includes('reduced-motion')?reduce:new El();
+ vm.runInNewContext(src,{document,window,IntersectionObserver,matchMedia,Intl,requestAnimationFrame:fn=>fn()});
+ assert.equal(anchors[0].attrs['aria-current'],'location');
+ menu.click();assert.equal(menu.attrs['aria-expanded'],'true');
+ document.handlers.keydown({key:'Escape'});assert.ok(menu.focused);
+ assert.equal(menu.attrs['aria-expanded'],'false');
+ menu.click();links.click();assert.equal(menu.attrs['aria-expanded'],'false');
+ menu.click();document.handlers.pointerdown({target:body});assert.equal(menu.attrs['aria-expanded'],'false');
+ els.get('ouroboros').top=90;window.scrollY=600;window.handlers.scroll();
+ assert.equal(anchors[1].attrs['aria-current'],'location');assert.ok(!anchors[0].attrs['aria-current']);
+ window.scrollY=2300;window.handlers.scroll();
+ assert.equal(anchors.at(-1).attrs['aria-current'],'location');
+ assert.equal(els.get('progress').style.transform,'scaleX(1)');
  const val=k=>els.get(k).textContent;
  assert.deepEqual([0,1,2,3].map(i=>val('value'+i)),['54','16','14','16']);
  diff[1].click();assert.deepEqual([0,1,2,3].map(i=>val('value'+i)),['28','16','16','18']);

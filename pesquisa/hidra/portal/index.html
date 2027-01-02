@@ -4,66 +4,492 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="description" content="Hidra — laboratório independente de pesquisa em estruturas reversíveis, evidências clássicas de Ouroboros e coerência quântica.">
 <title>HIDRA / The Reversible Frontier</title>
+<meta name="theme-color" content="#030a0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2048%22%20fill%3D%22%2350fbb5%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%0A%20%20%3Cpath%20d%3D%22M25.8%200%2036%2010.7%2032%2020l-3.5-7.2v17L26%2034l-2.5-4.2V12.7L20%2020l-4-9.3z%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%208.5%2013%2013l7%2013.4v8L9.5%2016.9%208%2019l2.4%204.4-7-3.2zM5%2025l8.5%204.7%2012.4%2011.5%2012.6-11.5L47%2025l-4.4%209L26%2048%209.4%2034zM52%208.5%2039%2013l-7%2013.4v8l10.5-17.5L44%2019l-2.4%204.4%207-3.2z%22%2F%3E%0A%3C%2Fsvg%3E">
+<link rel="preload" href="assets/hidra.webp?v=551f62e6" as="image" fetchpriority="high">
+<link rel="preload" href="assets/DMSans_400Regular.woff?v=b56398f3" as="font" type="font/woff" crossorigin>
 <style>
-:root{--bg:#061012;--surface:#0d1a1c;--s2:#122326;--ink:#e9f7ee;--muted:#a6bdb7;--line:#294347;--acid:#a1ffc2;--gold:#e8ba68;--red:#ffc3b5;--max:1220px;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--acid);text-underline-offset:4px}a:hover{color:white}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}button{font:inherit}h1,h2,h3,p{margin:0}h1{font-size:clamp(4rem,13vw,10rem);line-height:.83;letter-spacing:-.085em;font-weight:780}h2{font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;letter-spacing:-.05em}h3{line-height:1.3;font-size:1.14rem}.wrap{max-width:var(--max);margin:auto;padding:0 5vw}.top{border-bottom:1px solid var(--line);position:relative;z-index:2;background:#061012e8}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:76px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:800;letter-spacing:.16em}.brand svg{width:34px;height:34px}.nav-list{display:flex;gap:22px;flex-wrap:wrap}.nav-list a{color:var(--muted);text-decoration:none;font-size:.9rem}.nav-list a:hover{color:var(--acid)}.eyebrow{color:var(--acid);font:600 .88rem/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase}.hero{overflow:hidden;position:relative;min-height:570px;display:grid;align-items:center;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 80% 42%,#154d3c88,transparent 57%),linear-gradient(135deg,#061012,#0b1b19)}.hero-inner{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:30px;position:relative;padding-top:70px;padding-bottom:70px}.hero h1{margin:.42em 0 .18em;text-shadow:0 0 48px #a1ffc218}.hero-sub{font-size:clamp(1.25rem,3vw,2.2rem);line-height:1.25;color:var(--acid);letter-spacing:-.03em}.hero-copy{max-width:570px;color:var(--muted);margin:24px 0 28px}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:6px 13px;font:.84rem var(--mono);color:var(--muted);letter-spacing:.02em}.cta{display:inline-block;background:var(--acid);color:#062110;text-decoration:none;font-weight:750;padding:10px 20px;border-radius:6px;margin:6px 9px 6px 0}.cta.secondary{background:transparent;border:1px solid var(--line);color:var(--ink)}.visual{position:relative;width:100%;max-width:580px;justify-self:center}.visual svg{display:block;width:100%;height:auto;filter:drop-shadow(0 0 20px #a1ffc228)}.orb{transform-origin:250px 250px;animation:rotate 36s linear infinite}.orb2{transform-origin:250px 250px;animation:rotate 48s linear infinite reverse}@keyframes rotate{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.orb,.orb2{animation:none}}.strip{border-bottom:1px solid var(--line);background:#0b1717}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}.metric{padding:25px 20px;border-right:1px solid var(--line)}.metric:first-child{padding-left:0}.metric:last-child{border:0}.metric strong{font-size:clamp(1.4rem,3.7vw,2.35rem);line-height:1.1;display:block;white-space:nowrap;letter-spacing:-.06em;color:var(--acid)}.metric span{display:block;color:var(--muted);font-size:.88rem;margin-top:8px}.section{padding:76px 0;border-bottom:1px solid var(--line)}.section-header{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end;margin-bottom:30px}.section-header p{color:var(--muted);max-width:520px}.section h2{margin-top:9px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.panel{border:1px solid var(--line);border-radius:14px;padding:26px;background:linear-gradient(145deg,var(--s2),var(--surface));min-width:0}.panel p{color:var(--muted);margin-top:10px}.panel h3{color:var(--ink)}.caption{font-size:.89rem;color:var(--muted);margin-top:12px}.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 17px}.tabs button{cursor:pointer;min-width:70px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:8px 14px}.tabs button[aria-pressed=true]{background:var(--acid);border-color:var(--acid);color:#061b0e;font-weight:750}.bar-row{display:grid;grid-template-columns:minmax(94px,1fr) 3fr 50px;align-items:center;gap:10px;margin:16px 0}.bar-label{font-size:.92rem;color:var(--muted)}.track{position:relative;height:14px;border-radius:12px;background:#071212;overflow:visible}.fill{height:100%;border-radius:12px;background:linear-gradient(90deg,#2d9a67,var(--acid));width:0;transition:width .25s}.fill.warn{background:linear-gradient(90deg,#91543b,var(--gold))}.marker{position:absolute;width:2px;top:-5px;bottom:-5px;background:var(--gold);left:0}.bar-value{font:600 .96rem var(--mono);text-align:right}.table-wrap{overflow-x:auto;margin-top:15px}table{width:100%;border-collapse:collapse;min-width:510px;font-variant-numeric:tabular-nums;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line)}th{font-size:.84rem;color:var(--muted)}td:not(:first-child){text-align:right;font-family:var(--mono)}.notice{border-left:3px solid var(--gold);padding:14px 18px;background:#e8ba680c;color:var(--muted);margin-top:22px}.notice strong{color:var(--gold)}.split{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-top:20px;background:var(--surface)}.split div{min-width:0;transition:width .25s}.higher{background:var(--acid)}.equal{background:#547c75}.legend{display:flex;flex-wrap:wrap;gap:10px 25px;color:var(--muted);font-size:.9rem;margin-top:13px}.dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--acid);margin-right:6px}.dot.eq{background:#547c75}.dot.no{background:#c66464}.big{font-size:clamp(2.2rem,5vw,4rem);font-weight:780;letter-spacing:-.06em;line-height:1.1;color:var(--acid);margin-top:8px}.equation{background:#051211;color:var(--acid);padding:18px;border-radius:8px;font:600 clamp(.9rem,2vw,1.1rem)/1.55 var(--mono);margin:20px 0;overflow-wrap:anywhere}.stages{display:grid;gap:0}.stage{display:grid;grid-template-columns:195px 1fr auto;gap:20px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}.stage:last-child{border-bottom:0}.stage .phase{color:var(--acid);font:700 .85rem var(--mono);letter-spacing:.06em}.stage p{color:var(--muted);font-size:.94rem}.status{font:.79rem var(--mono);border:1px solid var(--line);padding:6px 9px;border-radius:6px;color:var(--muted);white-space:nowrap}.status.done{color:var(--acid);border-color:#376e50}.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.source{display:flex;flex-direction:column;gap:7px;border:1px solid var(--line);border-radius:10px;text-decoration:none;padding:18px;background:var(--surface);color:var(--ink)}.source:hover{border-color:var(--acid);color:var(--ink)}.source span{color:var(--muted);font-size:.86rem}.source b{color:var(--acid);font-size:.86rem}.foot{padding:35px 0;color:var(--muted);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.87rem}pre{overflow-x:auto;background:#071212;color:var(--acid);border:1px solid var(--line);padding:16px;border-radius:10px;font:.82rem/1.7 var(--mono)}@media(max-width:760px){.nav{gap:8px;padding-top:12px;padding-bottom:12px}.nav-list{gap:14px}.hero-inner,.grid,.section-header{grid-template-columns:1fr}.visual{max-width:360px;grid-row:1}.hero-inner{padding-top:28px;padding-bottom:45px;gap:12px}.hero h1{margin-top:.18em}.hero{min-height:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:18px 10px;border-bottom:1px solid var(--line)}.metric:nth-child(2){border-right:0}.metric:nth-child(3){padding-left:0}.section{padding:50px 0}.panel{padding:19px}.stage{grid-template-columns:1fr auto;gap:7px}.stage .phase{grid-column:1/-1}.source-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr 45px;gap:8px}}@media(max-width:390px){.nav-list{gap:10px}.nav-list a{font-size:.83rem}.metric strong{font-size:1.35rem}}
+@font-face{font-family:DM Sans;src:url("assets/DMSans_400Regular.woff?v=b56398f3") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:DM Sans;src:url("assets/DMSans_700Bold.woff?v=bb8a8aab") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Space Grotesk;src:url("assets/SpaceGrotesk_700Bold.woff?v=59cff44f") format("woff");font-weight:700;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#030808;--surface:#091311;--ink:#f2f8f6;--mid:#bbc9c8;--soft:#99adaa;
+  --mint:#52f7b7;--line:#20332e;--amber:#efc080;--nav:78px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --display:"Space Grotesk",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav);background:var(--bg);scrollbar-color:#2c574a var(--bg)}
+body{font:400 16px/1.62 "DM Sans",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);line-height:1.14;text-wrap:balance}
+h2{font-size:clamp(2.2rem,3.7vw,3.6rem);letter-spacing:-.055em}
+h3{font-size:clamp(1.14rem,1.54vw,1.38rem);letter-spacing:-.025em;line-height:1.33}
+a{color:var(--mint);text-underline-offset:4px;transition:color .2s}
+a:hover{color:#fff}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--mint);outline-offset:5px}
+::selection{background:#4ef2b6;color:#000}
+svg{width:20px;height:auto;display:block;flex:none}
+[hidden]{display:none!important}
+.wrap{width:min(86%,1240px);margin-inline:auto}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip{position:fixed;z-index:50;left:12px;top:12px;transform:translateY(-150%);padding:10px 20px;background:var(--mint);color:var(--bg)}
+.skip:focus{transform:none;color:var(--bg)}
 
-/* HIDRA 2027 — bounded, layered motion. No WebGL or external dependencies. */
-:root{--bg:#040c0c;--surface:#0b1717;--s2:#102823;--line:#254d40;--acid:#93ffc3;--muted:#b3c9c0}
-body{background:linear-gradient(180deg,#040c0c,#081510 70%,#040c0c)}
-.top{position:sticky;top:0;z-index:5;background:#061412f5}
-.nav{min-height:68px}.nav-list a{position:relative;padding:6px 0}
-.nav-list a::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:1px;background:var(--acid);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
-.nav-list a:hover::after,.nav-list a:focus-visible::after{transform:scaleX(1)}
-.skip{position:absolute;top:8px;left:8px;transform:translateY(-150%);background:var(--acid);color:#061b0e;padding:10px 14px;z-index:10}.skip:focus{transform:none}
-.section{scroll-margin-top:100px;position:relative}.section-header{border-left:3px solid #51d995;padding-left:20px}.hero{background:radial-gradient(ellipse at 72% 48%,#164b36,transparent 55%),linear-gradient(120deg,#040d0b,#0a1b15)}
-.hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#55dca411 1px,transparent 1px),linear-gradient(90deg,#55dca411 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent,#000 60%)}
-.hero-inner{min-height:610px;position:relative;isolation:isolate}.hero h1{font-weight:900;letter-spacing:-.09em;text-shadow:0 6px 0 #123f2e,0 15px 40px #000b}
-.hero-sub{font-weight:550}.hero-copy{color:#c4d6ce}
-.cta{border-radius:9px;padding:13px 19px;transition:transform .2s ease,box-shadow .2s ease}.cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px #67f7a833;color:#031911}.cta.secondary:hover{color:var(--acid)}
-.visual{isolation:isolate;perspective:960px;aspect-ratio:1;display:grid;place-items:center}
-.visual>svg{position:relative;z-index:2;max-width:94%;filter:drop-shadow(0 0 13px #a1ffc228)}
-.orbit-scene{position:absolute;inset:4%;display:grid;place-items:center;pointer-events:none;transform-style:preserve-3d;transform:rotateX(12deg) rotateY(-17deg)}
-.orbit-ring{position:absolute;inset:6%;border:1px solid #95ffc870;border-radius:50%;box-shadow:inset 0 0 20px #4effa21f,0 0 18px #4effa21f;transform:rotateX(64deg) rotateZ(var(--r));}
-.orbit-ring:nth-child(2){inset:0;border-color:#5ee2ab70;transform:rotateY(66deg) rotateZ(-35deg)}
-.orbit-ring:nth-child(3){inset:14%;border-style:dashed;transform:rotateX(-58deg) rotateZ(35deg)}
-.orbit-ring::before{content:'';width:8px;height:8px;background:#e0ffe8;box-shadow:0 0 9px #93ffc3;position:absolute;top:50%;right:-4px;border-radius:50%}
-.motion-on .orbit-scene{animation:scene-drift 9s ease-in-out infinite alternate}
-@keyframes scene-drift{from{transform:rotateX(12deg) rotateY(-17deg)}to{transform:rotateX(-8deg) rotateY(18deg)}}
-.motion-on .visual>svg{animation:levitate 5s ease-in-out infinite alternate}
-@keyframes levitate{to{transform:translateY(-9px)}}
-.motion-off .orb,.motion-off .orb2,.motion-off .orbit-scene,.motion-off .visual>svg{animation-play-state:paused}
-.visual-caption{position:absolute;bottom:0;z-index:3;letter-spacing:.14em;color:var(--muted);font:600 .68rem var(--mono);text-transform:uppercase}
-.motion-control{font:600 .75rem var(--mono);background:#091a14;color:var(--acid);border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer;margin-left:7px}
-.motion-control[aria-pressed=false]{color:var(--muted)}
-.strip{background:linear-gradient(90deg,#0a1e16,#081712)}.metrics{gap:1px}.metric{position:relative;padding-block:28px}.metric strong{color:#b0ffce}.metric::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#48c78b,transparent);opacity:.45}
-.panel,.source{background:linear-gradient(145deg,#143124 0%,#0e201a 36%,#0b1716);border-color:#2e5643;box-shadow:0 16px 44px #0003;transition:transform .2s ease,border-color .2s ease}
-@media(hover:hover){.panel:hover,.source:hover{transform:translateY(-3px);border-color:#5bd398}}
-.panel h3{font-size:1.2rem}.tabs button{min-height:44px}.tabs button:hover{border-color:#93ffc3}.track{height:18px;background:#06120f;border:1px solid #1c4231}.fill{box-shadow:0 0 9px #6af7a955}.split{height:30px}.higher{background:linear-gradient(90deg,#49ad74,#a4ffc3)}
-.stage{position:relative;padding-left:22px}.stage::before{content:'';position:absolute;left:0;top:50%;width:8px;height:8px;border-radius:50%;border:2px solid #77fcb2;background:#071611}.stage:has(.done)::before{background:#77fcb2;box-shadow:0 0 9px #77fcb2}
-.source{min-height:130px}.foot{border-top:1px solid #244638}
-@media(max-width:760px){.top{position:relative}.hero-inner{min-height:0}.visual{max-width:330px}.section{scroll-margin-top:16px}.hero h1{font-size:clamp(4rem,20vw,7rem)}.hero-copy{margin:16px 0 20px}.section-header{padding-left:14px}.motion-control{margin:8px 0 0}.source{min-height:0}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Navegação */
+.top{position:sticky;top:0;z-index:20;background:rgba(3,9,9,.94);border-bottom:1px solid #96ecd51e;backdrop-filter:blur(16px)}
+.nav,.nav-list,.brand,.repo,.actions,.cta,.activity,.eyebrow,.foot,.foot span,.foot a{display:flex;align-items:center}
+.nav{height:calc(var(--nav) - 1px);justify-content:space-between;position:relative}
+.nav a,.cta,.foot a{text-decoration:none}
+.brand{gap:11px;font:700 1.42rem/1 var(--display);letter-spacing:.17em;color:#f8fffe}
+.brand svg{width:40px;transition:filter .25s}
+.brand:hover svg{filter:drop-shadow(0 0 6px #1df7ae99)}
+.nav-list{gap:clamp(24px,3vw,46px);height:100%;margin-right:12px}
+.nav-list a{position:relative;display:flex;align-items:center;height:100%;font-size:.95rem;color:var(--mid)}
+.nav-list a[aria-current],.nav-list a:hover{color:var(--mint)}
+.nav-list a::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;transform:scaleX(0);transition:transform .38s var(--ease);background:var(--mint);box-shadow:0 -1px 12px #30ffc375}
+.nav-list a[aria-current]::after,.nav-list a:hover::after{transform:scaleX(1)}
+.repo{gap:10px;padding:10px 16px;border-radius:9px;font-size:.92rem;font-weight:700;line-height:1.3;border:1px solid #31403d;color:#f0f9f6;background:#0d1514;transition:background .24s,border-color .24s}
+.repo svg:first-child{width:18px}
+.repo svg:last-child{width:15px;color:#acc0ba;transition:transform .28s var(--ease)}
+.repo:hover,.secondary:hover{border-color:#4ca28c;background:#0c221d}
+.repo:hover svg:last-child,.source:hover svg{transform:translate(2px,-2px);color:var(--mint)}
+#menu{display:none}
+.reading{position:absolute;left:0;bottom:-1px;height:1px;width:100%;transform-origin:left;transform:scaleX(0);background:var(--mint);pointer-events:none}
+
+/* Abertura */
+.hero{overflow:hidden;isolation:isolate;position:relative;background:radial-gradient(ellipse at 73% 49%,#05221d 0%,#020c0b 44%,transparent 72%),linear-gradient(112deg,#030707,#040d0c)}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;pointer-events:none}
+.hero::before{z-index:-1;background-image:linear-gradient(#59ffc20a 1px,transparent 1px),linear-gradient(90deg,#59ffc20a 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(108deg,#0002,#0000 26%,#000b 53%,#000)}
+.hero::after{z-index:1;top:88%;background:linear-gradient(transparent,#050e0d)}
+.hero-inner{display:grid;position:relative;align-items:center;grid-template-columns:46% 54%;min-height:clamp(548px,45.2vw,695px);padding-block:clamp(48px,5.2vw,80px)}
+.intro{z-index:2;position:relative;grid-column:1;grid-row:1;max-width:550px}
+.eyebrow{color:var(--mint);font:600 .75rem/1.5 var(--mono);letter-spacing:.155em;text-transform:uppercase;gap:14px}
+.eyebrow::before{content:"";width:34px;height:2px;background:var(--mint);flex-shrink:0}
+.eyebrow span{opacity:.53;font-weight:400}
+h1{margin:clamp(26px,2.2vw,36px) 0 0;line-height:1}
+.wordmark{width:100%;max-width:538px}
+.hero-sub{font-family:var(--display);font-size:clamp(1rem,1.58vw,1.43rem);letter-spacing:.265em;font-weight:700;color:var(--mint);text-transform:uppercase;line-height:1.3;margin-top:clamp(14px,1.25vw,19px)}
+.hero-copy{font-size:clamp(1.04rem,1.32vw,1.2rem);line-height:1.63;color:#bbc9c8;max-width:500px;margin-top:clamp(20px,1.9vw,28px);text-wrap:pretty}
+.actions{gap:14px;margin-top:clamp(25px,2.4vw,36px)}
+.cta{border:1px solid var(--mint);border-radius:9px;background:var(--mint);color:#001b13;padding:0 clamp(18px,1.62vw,26px);justify-content:center;gap:13px;min-height:54px;font-weight:700;font-size:1rem;white-space:nowrap;transition:box-shadow .26s,background .24s,border-color .24s,transform .35s var(--ease)}
+.cta:hover{transform:translateY(-2px)}
+.cta:not(.secondary){box-shadow:0 4px 28px #3affb218}
+.cta:not(.secondary):hover{color:#031412;background:#87ffd0;box-shadow:0 6px 34px #36f7ad40}
+.cta svg{transition:transform .32s var(--ease);stroke-width:2}
+.cta:not(.secondary):hover svg{transform:translateY(3px)}
+.cta:active,.source:active{transform:translateY(1px)}
+.secondary{background:#0b1715cc;color:#eaf5f2;border-color:#38514b;gap:10px}
+.secondary svg{color:var(--mint);width:21px}
+.secondary:hover svg{transform:translateX(2px)}
+.activity{margin-top:27px;font:.8rem/1.4 var(--mono);color:#a5bab5;gap:10px}
+.activity i{width:7px;height:7px;border-radius:50%;background:#4dfcb5;box-shadow:0 0 0 4px #50ffbc11,0 0 13px #4dffb47a;margin:0 2px 0 4px}
+.activity time{border-left:1px solid #314e45;line-height:1.12;color:#94a9a5;margin-left:6px;padding-left:16px;letter-spacing:.04em}
+.visual{pointer-events:none;position:absolute;z-index:0;right:-7.5%;width:66%;top:53%;transform:translateY(-50%);aspect-ratio:1.5;mix-blend-mode:screen}
+.sculpture,.sparks,.stars{position:absolute;inset:0}
+.sculpture img{display:block;width:100%;height:auto;mask-image:linear-gradient(transparent,#000 1.4%,#000 73%,transparent 100%)}
+.stars{width:100%;height:100%;transform:translate(var(--x,0px),var(--y,0px));transition:transform 1.25s var(--ease)}
+.sparks i{position:absolute;height:5.5%;width:6.2%;background:radial-gradient(ellipse,#5cffa45e,#12ff971f 40%,transparent 70%);border-radius:50%;transform:translate(-50%,-50%);animation:glow 3.8s ease-in-out infinite alternate}
+.sparks i:nth-child(1){left:20.4%;top:44.8%;animation-delay:-2s}
+.sparks i:nth-child(2){left:45.8%;top:22%}
+.sparks i:nth-child(3){left:87%;top:41%;animation-delay:-1s}
+.rings{position:absolute;left:55.4%;top:47.1%;height:90%;aspect-ratio:1;transform:translate(-50%,-50%);animation:orbit 64s linear infinite}
+.rings i{position:absolute;inset:0;transform:rotate(var(--angle,0deg))}
+.rings i::after{content:"";position:absolute;left:50%;top:0;width:5px;height:5px;border-radius:50%;background:#bcffeb;box-shadow:0 0 6px 1px #73ffcb,0 0 15px 3px #1cff9880}
+.rings i:nth-child(2){--angle:110deg}
+.rings i:nth-child(3){--angle:266deg}
+.motion-off .sparks i,.motion-off .rings,.motion-off .activity i{animation-play-state:paused}
+.motion-off .stars{transition:none}
+@keyframes orbit{from{transform:translate(-50%,-50%) rotate(-40deg)}to{transform:translate(-50%,-50%) rotate(320deg)}}
+@keyframes glow{from{opacity:.12}to{opacity:1}}
+#motion-control{position:absolute;z-index:3;right:0;bottom:7%;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#b1cac2;background:#081714aa;border:1px solid #486b616e;transition:color .25s,border-color .25s,background .25s}
+#motion-control:hover{background:#10362a;border-color:var(--mint);color:var(--mint)}
+#motion-control svg{width:18px}
+#motion-control[aria-pressed=true] svg:last-child,#motion-control[aria-pressed=false] svg:first-child{display:none}
+
+/* Resultados */
+.strip{background:linear-gradient(110deg,#081512,#071210 50%,#081612);border-block:1px solid #72b7a438;position:relative}
+.metrics{display:grid;grid-template-columns:1.08fr 1fr 1fr .92fr;align-items:stretch;padding-block:clamp(30px,2.6vw,44px)}
+.metric{display:flex;align-items:flex-start;gap:clamp(13px,1.25vw,21px);padding:2px clamp(15px,2.3vw,38px);min-height:83px}
+.metric+.metric{border-left:1px solid #263c37}
+.metric:first-child{padding-left:0}
+.metric:last-child{padding-right:0}
+.metric svg{width:clamp(25px,2.2vw,36px);margin-top:4px;stroke-width:1.55;color:var(--mint)}
+.metric strong,.big{font:700 clamp(1.9rem,2.55vw,2.5rem)/1.08 var(--display);letter-spacing:-.045em;white-space:nowrap}
+.metric span{display:block;color:#a0b6b1;font-size:clamp(.88rem,1.05vw,.99rem);margin-top:7px;line-height:1.4;text-wrap:balance}
+.section{padding-block:clamp(76px,7.5vw,110px);background:var(--bg);border-bottom:1px solid #1a2926}
+.section:nth-child(even){background:radial-gradient(ellipse at 12% 0%,#0a201a77,transparent 42%),#050e0c}
+.section-header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px;margin-bottom:38px}
+.section h2{margin-top:14px}
+.section-header p,.panel p,.stage p,.source span{color:var(--mid);text-wrap:pretty}
+.section-header p{max-width:555px;line-height:1.65}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.panel,.source{background:linear-gradient(125deg,#0d1c18 0%,#091310 75%);border:1px solid #264039;border-radius:18px}
+.panel{padding:clamp(24px,2.45vw,36px);min-width:0}
+.panel p{margin-top:13px;font-size:.99rem}
+.panel h3+p{margin-top:8px}
+.panel p:has(a){margin-top:22px;line-height:2}
+.panel a{text-decoration-color:#547f70}
+.panel a:hover{text-decoration-color:currentColor}
+.caption{font-size:.91rem;color:var(--soft);margin-top:14px}
+.tabs{display:inline-flex;gap:5px;margin:22px 0 8px;padding:4px;background:#030a08;border:1px solid #203b31;border-radius:11px}
+.tabs button{font-size:.94rem;border-radius:7px;min-width:85px;min-height:44px;padding:6px 18px;color:var(--mid);font-weight:700;transition:color .22s,background .22s}
+.tabs button[aria-pressed=false]:hover{background:#14342a;color:var(--mint)}
+.tabs button[aria-pressed=true]{background:var(--mint);color:#04261b}
+.bar-row{display:grid;grid-template-columns:92px 1fr 34px;align-items:center;gap:12px;margin:17px 0}
+.bar-label{font-size:.94rem;color:var(--mid)}
+.bar-value{font:700 .98rem var(--mono);text-align:right}
+.track{height:12px;background:#192e28;position:relative;border-radius:8px}
+.fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#20916c,var(--mint))}
+.fill.warn{background:linear-gradient(90deg,#bc7942,var(--amber))}
+.marker{width:2px;position:absolute;top:-5px;bottom:-5px;background:var(--amber);left:0;transition:left .4s var(--ease)}
+.fill,.split div{transition:width .5s var(--ease)}
+.notice{border-left:2px solid var(--amber);background:#fac2780c;border-radius:0 9px 9px 0;color:#d4d9cf;margin-top:23px;padding:16px 20px;font-size:.95rem}
+.notice strong{color:var(--amber)}
+.table-wrap,pre{overflow:auto;scrollbar-width:thin;scrollbar-color:#365a50 #07110f}
+.table-wrap{margin:24px 0}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:.94rem;line-height:1.4}
+tr{border-bottom:1px solid #1f3730}
+th,td{padding:15px 6px}
+th{color:#97b5ab;font-weight:400;font-size:.88rem}
+td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap;font-family:var(--mono)}
+td:not(:first-child){font-size:.9rem}
+tbody tr:hover{background:#56ffbe08}
+.big{font-size:clamp(2.75rem,4.4vw,4.3rem);color:var(--mint);margin-top:17px}
+.big+.caption{margin-top:3px}
+.split{display:flex;height:23px;border-radius:6px;overflow:hidden;margin-top:20px;gap:2px}
+.higher{background:linear-gradient(90deg,#24976b,var(--mint))}
+.equal,.dot.eq{background:#648785}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--mid);font-size:.91rem;margin-top:14px;margin-bottom:24px}
+.legend>span{display:flex;align-items:center;gap:9px}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--mint)}
+.dot.no{background:#f58c76}
+.equation,pre{background:#030a09;border-radius:10px;border:1px solid #244336;color:#88ffce;padding:20px}
+.equation{font:500 clamp(.92rem,1.4vw,1.14rem)/1.5 var(--mono);margin:22px 0;overflow-wrap:anywhere;text-align:center}
+pre{font:.89rem/1.9 var(--mono);margin:20px 0}
+:not(pre)>code{overflow-wrap:anywhere}
+.stage{display:grid;grid-template-columns:185px 1fr auto;align-items:center;gap:26px;position:relative;padding:29px 7px 29px 42px;border-bottom:1px solid var(--line)}
+.stage:first-child{border-top:1px solid var(--line)}
+.stage::before{content:"";position:absolute;left:8px;top:0;bottom:-1px;border-left:1px solid #31584d}
+.stage:first-child::before{top:50%}
+.stage:last-child::before{bottom:50%}
+.stage::after{content:"";box-sizing:border-box;position:absolute;width:13px;height:13px;left:2px;top:calc(50% - 6px);background:#07120f;box-shadow:0 0 0 5px #030808;border-radius:50%;border:2px solid #58746d}
+.stage:has(.done)::after{border-color:var(--mint);background:var(--mint);box-shadow:0 0 0 5px #082119,0 0 15px #33e39866}
+.stage:nth-child(3)::after{border-color:var(--amber)}
+.stage .phase,.status,.source b{font:500 .81rem/1.4 var(--mono);letter-spacing:.035em}
+.phase,.source b{color:var(--mint)}
+.stage p{margin-top:5px;font-size:.97rem}
+.status{display:inline-flex;color:var(--mid);border-radius:6px;padding:6px 11px;border:1px solid #30473e;align-self:center}
+.status.done{color:var(--mint);background:#36fdaa0a;border-color:#245c47}
+.stage:nth-child(3) .status{border-color:#6c5334;color:var(--amber)}
+.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.source{color:var(--ink);display:flex;flex-direction:column;position:relative;text-decoration:none;padding:26px 24px;border-radius:14px;transition:background .3s,transform .35s var(--ease),border-color .3s}
+.source b{order:-1;letter-spacing:.1em;font-size:.75rem;text-transform:uppercase;margin-bottom:19px}
+.source strong{font-size:1.14rem;font-family:var(--display);line-height:1.25;letter-spacing:-.025em}
+.source span{font-size:.93rem;margin-top:4px}
+.source svg{width:18px;position:absolute;right:21px;top:24px;color:var(--soft);transition:color .2s,transform .3s var(--ease)}
+@media(hover:hover){.source:hover{border-color:#48be8e;background:#0c2019;transform:translateY(-3px)}}
+.foot{padding:38px 0;justify-content:space-between;color:var(--soft);gap:22px;flex-wrap:wrap;font-size:.91rem}
+.foot span,.foot a{gap:10px}
+.foot span svg{width:30px}
+.foot a svg{width:16px;transform:rotate(180deg)}
+
+/* Telas menores */
+@media(max-width:1180px){
+  .wrap{width:89%}
+  .visual{right:-6%;width:64%}
+  .intro{max-width:100%}
+  .hero-sub{font-size:1.5vw}
+  .cta{font-size:.94rem;min-height:50px;gap:9px;padding-inline:16px}
+  .actions{gap:10px}
+  .metric{padding-inline:18px;gap:12px}
+  .metrics{grid-template-columns:1fr 1fr 1fr .9fr}
+  .section-header{grid-template-columns:1fr 1.06fr}
+  .stage{grid-template-columns:160px 1fr auto}
+  td:not(:first-child){font-size:.83rem}
+  .repo{padding-inline:12px}
+}
+@media(min-width:1001px) and (max-height:850px){
+  :root{--nav:70px}
+  .hero-inner{min-height:clamp(478px,100svh - 212px,620px);padding-block:36px}
+  .visual{width:min(64%,103svh);top:51%;right:-5.5%}
+  .wordmark{max-width:510px}
+  h1{margin-top:23px}
+  .hero-sub{margin-top:14px}
+  .hero-copy{font-size:1.075rem;margin-top:20px}
+  .actions{margin-top:26px}
+  .activity{margin-top:21px}
+  .metrics{padding-block:23px}
+  .metric{min-height:80px}
+  .metric span{font-size:.88rem}
+  #motion-control{bottom:5%}
+}
+@media(min-width:1001px) and (max-height:685px){
+  .visual{width:min(61%,695px);right:-3.5%}
+}
+@media(max-width:1000px){
+  :root{--nav:70px}
+  .wrap{width:91%}
+  .brand{font-size:1.18rem;gap:8px}
+  .brand svg{width:34px}
+  .nav-list{gap:22px;margin-right:0}
+  .nav-list a,.repo{font-size:.88rem}
+  .hero-inner{min-height:510px;grid-template-columns:48% 1fr}
+  .eyebrow{font-size:.7rem;gap:10px;letter-spacing:.12em}
+  .eyebrow::before{width:24px}
+  .visual{width:66%;right:-5.7%;top:50%}
+  .hero-copy{font-size:1rem;max-width:94%}
+  .hero-sub{font-size:1.68vw}
+  .cta{font-size:.88rem;padding:0 13px;gap:7px}
+  .cta svg{width:18px}
+  .activity{margin-top:22px}
+  .metric{flex-direction:column;gap:10px}
+  .metric svg{width:26px;margin:0}
+  .metric strong{font-size:1.85rem}
+  .metric span{font-size:.88rem}
+  .metrics{padding-block:28px}
+  .section-header{grid-template-columns:1fr;gap:16px;margin-bottom:26px}
+  .section-header p{max-width:730px}
+  .grid{grid-template-columns:1fr}
+  .panel{padding:30px}
+  .source-grid{grid-template-columns:1fr 1fr}
+  .stage{grid-template-columns:142px 1fr auto;gap:18px}
+  th,td{padding-inline:12px}
+  td:not(:first-child){font-size:.95rem}
+}
+@media(max-width:840px){
+  .actions{gap:9px}
+  .cta{padding-inline:11px;font-size:.85rem}
+  .hero-inner{grid-template-columns:49% 1fr;min-height:470px}
+  .visual{width:63%;right:-5%}
+}
+@media(max-width:760px){
+  :root{--nav:64px}
+  .wrap{width:89.5%}
+  .nav{gap:14px}
+  .brand{font-size:1.16rem;gap:9px}
+  .brand svg{width:32px}
+  .repo{margin-left:auto;line-height:1;gap:7px;padding:9px 10px;font-size:.83rem;border-radius:7px}
+  .repo svg:first-child{width:15px}
+  .repo svg:last-child{width:13px}
+  #menu{order:3;display:grid;align-content:center;justify-content:end;gap:6px;width:44px;height:44px;margin:0 -9px 0 -5px;padding-right:9px}
+  #menu span{border-radius:2px;height:1.7px;width:22px;background:var(--ink);transition:transform .25s}
+  #menu[aria-expanded=true] span:first-child{transform:translateY(3.85px) rotate(45deg)}
+  #menu[aria-expanded=true] span:last-child{transform:translateY(-3.85px) rotate(-45deg)}
+  .nav-list{display:none;gap:0;height:auto}
+  #menu:not([hidden])+.nav-list{position:absolute;inset:100% -6vw auto;flex-direction:column;align-items:stretch;max-height:calc(100dvh - var(--nav));overflow:auto;background:#06100f;padding:7px 6vw 19px;box-shadow:0 18px 36px #0008;border-bottom:1px solid #2b443b}
+  #menu[aria-expanded=true]+.nav-list{display:flex;animation:open .22s var(--ease)}
+  .nav-list a{padding:13px 0;border-top:1px solid var(--line);font-size:1rem;height:auto}
+  .nav-list a::after{display:none}
+  #menu[hidden]+.nav-list{order:4;width:100%;flex-wrap:wrap;justify-content:space-between;gap:6px}
+  #menu[hidden]+.nav-list a{font-size:.8rem;border:none}
+  @keyframes open{from{opacity:0;transform:translateY(-9px)}}
+  .hero{background:radial-gradient(ellipse at 55% 30%,#05211a 0%,transparent 54%),#020808}
+  .hero-inner{display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 34px}
+  .visual{position:relative;inset:auto;transform:translateX(-3%);width:min(125%,610px);margin:20px 0 max(-12%,-64px);order:-1}
+  .visual img{mask-image:linear-gradient(transparent,#000 1.4%,#000 54%,#000b 71%,transparent 97%)}
+  .stars{mask-image:linear-gradient(#000 61%,transparent)}
+  #motion-control{top:15px;bottom:auto;width:40px;height:40px;right:-4px}
+  #motion-control svg{width:16px}
+  .intro{width:100%;text-align:center;max-width:500px}
+  .eyebrow{font-size:clamp(.68rem,2.8vw,.75rem);letter-spacing:.12em}
+  .intro .eyebrow{justify-content:center;text-shadow:0 1px 5px #000}
+  .intro .eyebrow::after{content:"";width:24px;height:2px;background:currentColor}
+  h1{margin-top:19px}
+  .wordmark{width:90%;margin:auto;max-width:400px}
+  .hero-sub{font-size:clamp(.74rem,3.2vw,1.04rem);letter-spacing:.22em;margin-top:12px}
+  .hero-copy{max-width:430px;font-size:1rem;margin:17px auto 0;line-height:1.56;text-wrap:balance}
+  .actions{justify-content:center;margin-top:22px;gap:10px}
+  .cta{font-size:clamp(.81rem,3.35vw,.95rem);padding:0 13px;gap:7px;min-height:48px}
+  .cta svg{width:17px}
+  .activity{justify-content:center;margin-top:20px;font-size:.76rem}
+  .rings i::after{height:3px;width:3px}
+  .metrics{grid-template-columns:1fr 1fr;gap:0;padding-block:6px}
+  .metric{padding:22px 10px 22px 0;position:relative;gap:9px}
+  .metric+.metric{border-left:0}
+  .metric:nth-child(even){padding-left:clamp(16px,6vw,36px);padding-right:0}
+  .metric:nth-child(even)::before{content:"";background:#223831;position:absolute;width:1px;height:68%;left:0;top:16%}
+  .metric:nth-child(n+3){border-top:1px solid var(--line)}
+  .metric span{font-size:.82rem;line-height:1.35;text-wrap:pretty}
+  .metric svg{width:23px}
+  .metric strong{font-size:clamp(1.55rem,6.6vw,2rem)}
+  .section{padding-block:56px}
+  .section h2{margin-top:10px;font-size:clamp(2rem,7.9vw,2.5rem)}
+  .section-header{gap:14px;margin-bottom:22px}
+  .section-header p{font-size:.96rem}
+  .grid,.source-grid{gap:14px}
+  .panel,.source{padding:22px 19px;border-radius:14px}
+  .panel p,.stage p{font-size:.965rem}
+  .tabs{margin-top:18px}
+  .bar-row{grid-template-columns:78px 1fr 28px;gap:7px}
+  .bar-label,.bar-value{font-size:.85rem}
+  .notice{padding:14px 15px;font-size:.9rem}
+  .table-wrap{margin:19px -4px}
+  th,td,td:not(:first-child){font-size:clamp(.72rem,2.95vw,.9rem);padding:12px 3px}
+  .stage{grid-template-columns:1fr auto;padding:24px 0 24px 28px;gap:12px}
+  .stage>div{grid-area:2/1/auto/-1}
+  .stage::after{top:32px;left:1px;width:11px;height:11px}
+  .stage::before{left:6px}
+  .stage:first-child::before{top:36px}
+  .stage:last-child::before{height:36px}
+  .status,.stage .phase{font-size:.73rem}
+  .status{padding:4px 8px}
+  .source svg{top:19px;right:18px;width:16px}
+  .source b{margin-bottom:12px}
+  .equation{padding:14px 7px;font-size:clamp(.78rem,3.4vw,1rem)}
+  pre{padding:16px;font-size:.8rem}
+  .foot{flex-direction:column;align-items:flex-start;gap:14px;font-size:.82rem}
+}
+@media(max-width:560px){
+  .source-grid{grid-template-columns:1fr}
+  .source{padding:19px 20px}
+  .source b{margin-bottom:8px}
+}
+@media(max-width:480px){
+  .table-wrap{margin:20px 0}
+  table,thead,tbody{display:block}
+  tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px;padding-block:10px}
+  th:first-child,td:first-child{grid-column:1/-1}
+  th,td,td:not(:first-child){padding:2px 0;font-size:clamp(.75rem,3.3vw,.89rem)}
+  th:not(:first-child),td:not(:first-child){text-align:center}
+  th:not(:first-child){color:var(--mint)}
+  th:first-child{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+  td:first-child{font-size:.9rem;font-weight:700;margin-bottom:3px}
+  td:not(:first-child){color:var(--mid)}
+}
+@media(max-width:409px){
+  .actions{gap:8px}
+  .cta{padding-inline:10px;gap:6px}
+  .intro .eyebrow::before,.intro .eyebrow::after{width:18px}
+}
+@media(max-width:385px){
+  .actions{gap:8px}
+  .cta{padding:0 9px;font-size:.85rem;flex:1}
+  .cta svg{display:none}
+}
+@media(max-width:360px){
+  .intro .eyebrow{gap:6px;font-size:.64rem}
+  .cta{min-width:0;padding-inline:6px;font-size:.8rem;gap:5px}
+  .brand{font-size:1rem;gap:7px}
+  .nav{gap:9px}
+  .repo{padding:9px 8px}
+  .panel{padding:19px 14px}
+  .metric span{font-size:.78rem}
+  .equation{font-size:.71rem}
+
+}
+@media(max-width:335px){
+  .cta{font-size:.8rem;min-height:46px;padding:0 3px}
+  .hero-copy{font-size:.95rem}
+  .hero-sub{letter-spacing:.18em}
+}
+@media(max-width:309px){
+  .actions{flex-direction:column;align-items:stretch}
+  .intro .eyebrow::before,.intro .eyebrow::after{display:none}
+  .repo svg:last-child{display:none}
+  .metric{padding-right:4px}
+  .metric strong{font-size:1.3rem}
+  .tabs button{min-width:0;padding-inline:12px}
+}
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes reveal{from{opacity:.22;transform:translateY(13px)}to{opacity:1;transform:none}}
+    .section-header,.section .grid,.stages,.source-grid{
+      animation:reveal linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry min(18vh,100%);
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+body.paused *,body.paused *::before,body.paused *::after{animation:none!important;transition:none!important}
+html:has(body.paused){scroll-behavior:auto}
+
 </style>
+<noscript><style>#links{display:flex}.nav{height:auto;flex-wrap:wrap;padding-block:12px}#links a{padding:6px 0}.tabs{display:none}</style></noscript>
 </head>
-<body id="top" class="motion-off"><a href="#main" class="skip">Ir para o conteúdo</a>
-<header class="top"><div class="wrap nav"><a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3a17 17 0 1 0 17 17" fill="none" stroke="#a1ffc2" stroke-width="2.5"/><path d="M14 31c-9-15 21-13 10-23M25 8l7 3-5 6" stroke="#a1ffc2" stroke-width="2" fill="none" stroke-linecap="round"/></svg>HIDRA</a><nav class="nav-list" aria-label="Navegação"><a href="#ouroboros">Ouroboros</a><a href="#hidra">Hidra</a><a href="#roadmap">Roteiro</a><a href="#evidencias">Evidências</a></nav></div></header>
+<body id="top" class="motion-off">
+<a href="#main" class="skip">Ir para o conteúdo</a>
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Hidra, início"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48" fill="#50fbb5" aria-hidden="true" focusable="false">
+  <path d="M25.8 0 36 10.7 32 20l-3.5-7.2v17L26 34l-2.5-4.2V12.7L20 20l-4-9.3z"/>
+  <path d="M0 8.5 13 13l7 13.4v8L9.5 16.9 8 19l2.4 4.4-7-3.2zM5 25l8.5 4.7 12.4 11.5 12.6-11.5L47 25l-4.4 9L26 48 9.4 34zM52 8.5 39 13l-7 13.4v8l10.5-17.5L44 19l-2.4 4.4 7-3.2z"/>
+</svg>HIDRA</a>
+    <button id="menu" type="button" aria-label="Menu de navegação" aria-controls="links" aria-expanded="false" hidden><span></span><span></span></button>
+    <nav id="links" class="nav-list" aria-label="Navegação principal">
+      <a href="#top" aria-current="location">Início</a>
+      <a href="#ouroboros">Ouroboros</a>
+      <a href="#hidra">Hidra</a>
+      <a href="#roadmap">Roteiro</a>
+      <a href="#evidencias">Evidências</a>
+    </nav>
+    <a class="repo" href="https://github.com/kingmaker-lab/Projeto-Limiar" rel="noopener noreferrer" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58l-.01-2.23c-3.34.73-4.04-1.42-4.04-1.42-.54-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49.99.1-.78.41-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1-.33 3.3 1.23a11.57 11.57 0 0 1 6 0c2.29-1.56 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17a4.63 4.63 0 0 1 1.24 3.22c0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22l-.01 3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .3Z"/></svg>GitHub<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+  </div>
+  <div class="reading" aria-hidden="true" id="progress"></div>
+</header>
 <main id="main">
-<section class="hero"><div class="wrap hero-inner">
-<div><div class="eyebrow">Projeto Limiar · Criptografia &amp; estruturas reversíveis</div><h1>HIDRA<span style="color:var(--acid)">.</span></h1><div class="hero-sub">The reversible frontier</div><p class="hero-copy">O próximo capítulo do Ouroboros. Investigamos a difusão clássica, a reversibilidade e o que a coerência revela além dos histogramas. Conhecimento demonstrado, resultados rastreáveis e um caminho de engenharia para novas primitivas.</p><span class="pill">Pesquisa ativa · 01.01.2027</span><button type="button" id="motion-control" class="motion-control" aria-pressed="false" hidden>Movimento: pausado</button><div style="margin-top:17px"><a class="cta" href="#hidra">Explorar os resultados</a><a class="cta secondary" href="#evidencias">Reproduzir os testes</a></div></div>
-<div class="visual"><div class="orbit-scene" aria-hidden="true"><i class="orbit-ring" style="--r:25deg"></i><i class="orbit-ring"></i><i class="orbit-ring"></i></div><svg viewBox="0 0 500 500" role="img" aria-label="Símbolo abstrato da Hidra: duas curvas entrelaçadas dentro de anéis concêntricos"><defs><radialGradient id="halo"><stop stop-color="#57d9a2" stop-opacity=".13"/><stop offset="1" stop-color="#57d9a2" stop-opacity="0"/></radialGradient><linearGradient id="serpent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4fff0"/><stop offset=".57" stop-color="#80fbaa"/><stop offset="1" stop-color="#307e62"/></linearGradient></defs>
-<circle cx="250" cy="250" r="242" fill="url(#halo)"/><g fill="none" stroke="#30574b"><circle cx="250" cy="250" r="229"/><circle cx="250" cy="250" r="203" stroke-dasharray="1 7"/><circle cx="250" cy="250" r="169" opacity=".65"/><path d="M21 250H479M250 21V479" stroke-dasharray="2 8"/></g>
-<g class="orb" fill="none" stroke="#a1ffc2" opacity=".72"><circle cx="250" cy="250" r="218" stroke-width="2" stroke-dasharray="72 76 8 151"/><circle cx="250" cy="250" r="189" stroke-dasharray="45 65 16 90"/></g><g class="orb2" fill="#e8ba68"><circle cx="250" cy="47" r="4"/><circle cx="453" cy="250" r="4"/></g>
-<g stroke="url(#serpent)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M252 412C105 330 121 246 249 220C380 191 377 113 282 85C221 67 168 105 177 152" stroke-width="20"/><path d="M248 412C393 330 379 246 251 220C120 191 123 113 218 85C279 67 332 105 323 152" stroke-width="10" opacity=".78"/><path d="M177 152l-32-18 10-25 31 11zM323 152l32-18-10-25-31 11z" stroke-width="6" fill="#102a21"/></g>
-<g fill="#e8ba68"><circle cx="166" cy="132" r="3"/><circle cx="334" cy="132" r="3"/></g><text x="250" y="455" text-anchor="middle" font-size="11" fill="#a6bdb7" font-family="monospace" letter-spacing="3">F₂ · XOR · UNITARY</text></svg><span class="visual-caption" aria-hidden="true">REVERSIBLE SYSTEM / 003</span></div>
-</div></section>
-<section class="strip"><div class="wrap metrics" aria-label="Resultados em números"><div class="metric"><strong>327.680</strong><span>comparações de conformidade · Ouroboros</span></div><div class="metric"><strong>65.552</strong><span>pares de funções · Hidra 003</span></div><div class="metric"><strong>1.048.640</strong><span>verificações da inversa</span></div><div class="metric"><strong>2</strong><span>cálculos de pureza concordantes</span></div></div></section>
+<section class="hero" aria-label="Apresentação">
+  <div class="wrap hero-inner">
+    <div class="intro">
+      <div class="eyebrow">Projeto Limiar <span aria-hidden="true">/</span> Criptografia</div>
+      <h1><span class="sr">HIDRA.</span><svg viewBox="0 0 512 96" fill="currentColor" aria-hidden="true" focusable="false" class="wordmark">
+  <defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".49" stop-color="#f6fcfc"/><stop offset="1" stop-color="#c1d6d6"/></linearGradient></defs>
+  <g fill="url(#metal)" fill-rule="evenodd">
+    <path d="M0 2H22V37H75V2H97V94H75V56H22V94H0Z"/>
+    <path d="M114 2H136V94H114Z"/>
+    <path d="M153 2H209C238 2 252 14 252 41V55C252 82 238 94 209 94H153ZM175 21V75H208Q230 75 230 54V42Q230 21 208 21Z"/>
+    <path d="M267 2H332Q364 2 364 32V36Q364 57 344 62L368 94H341L319 64H289V94H267ZM289 21V46H330Q342 46 342 35V32Q342 21 330 21Z"/>
+    <path d="M372 94L417 2H444L489 94H464L456 76H405L396 94ZM413 58H448L431 21Z"/>
+  </g>
+  <rect x="493" y="75" width="19" height="19" rx="2" fill="#4effba"/>
+</svg></h1>
+      <div class="hero-sub" lang="en">The Reversible Frontier</div>
+      <p class="hero-copy">O próximo capítulo do Ouroboros. Da difusão clássica à coerência quântica, investigamos como a informação se transforma em estruturas reversíveis.</p>
+      <div class="actions">
+        <a class="cta" href="#hidra">Explorar resultados <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
+        <a class="cta secondary" href="#evidencias"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg> Reproduzir testes</a>
+      </div>
+      <div class="activity"><i aria-hidden="true"></i>Pesquisa ativa<time datetime="2027-01-01">01.01.2027</time></div>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <div class="sculpture">
+        <img src="assets/hidra.webp?v=551f62e6" alt="" fetchpriority="high" width="1536" height="1024">
+        <div class="sparks"><i></i><i></i><i></i></div>
+        <div class="rings"><i></i><i></i><i></i></div>
+      </div>
+      <svg aria-hidden="true" viewBox="0 0 1536 1024" class="stars">
+ <g fill="#65ffcf"><circle cx="97" cy="29" opacity=".1" r="2.4"/><circle cx="235" cy="312" opacity=".6" r="1.12"/><circle cx="591" cy="595" opacity=".4" r="1.12"/><circle cx="1165" cy="878" opacity=".2" r="1.12"/><circle cx="438" cy="137" opacity=".7" r="1.12"/><circle cx="1448" cy="420" opacity=".5" r="1.8"/><circle cx="1157" cy="703" opacity=".3" r="1.12"/><circle cx="1084" cy="986" opacity=".1" r="1.12"/><circle cx="1229" cy="245" opacity=".6" r="1.12"/><circle cx="73" cy="528" opacity=".4" r="1.12"/><circle cx="654" cy="811" opacity=".2" r="1.8"/><circle cx="1453" cy="70" opacity=".7" r="2.4"/><circle cx="951" cy="353" opacity=".5" r="1.12"/><circle cx="667" cy="636" opacity=".3" r="1.12"/><circle cx="601" cy="919" opacity=".1" r="1.12"/><circle cx="753" cy="178" opacity=".6" r="1.8"/><circle cx="1123" cy="461" opacity=".4" r="1.12"/><circle cx="192" cy="744" opacity=".2" r="1.12"/><circle cx="998" cy="3" opacity=".7" r="1.12"/><circle cx="503" cy="286" opacity=".5" r="1.12"/><circle cx="226" cy="569" opacity=".3" r="1.8"/><circle cx="167" cy="852" opacity=".1" r="1.12"/><circle cx="326" cy="111" opacity=".6" r="2.4"/><circle cx="703" cy="394" opacity=".4" r="1.12"/><circle cx="1298" cy="677" opacity=".2" r="1.12"/><circle cx="592" cy="960" opacity=".7" r="1.8"/><circle cx="104" cy="219" opacity=".5" r="1.12"/><circle cx="1353" cy="502" opacity=".3" r="1.12"/><circle cx="1301" cy="785" opacity=".1" r="1.12"/><circle cx="1467" cy="44" opacity=".6" r="1.12"/><circle cx="332" cy="327" opacity=".4" r="1.8"/><circle cx="934" cy="610" opacity=".2" r="1.12"/><circle cx="235" cy="893" opacity=".7" r="1.12"/><circle cx="1273" cy="152" opacity=".5" r="2.4"/><circle cx="1010" cy="435" opacity=".3" r="1.12"/><circle cx="965" cy="718" opacity=".1" r="1.8"/><circle cx="1138" cy="1001" opacity=".6" r="1.12"/><circle cx="10" cy="260" opacity=".4" r="1.12"/><circle cx="619" cy="543" opacity=".2" r="1.12"/><circle cx="1446" cy="826" opacity=".7" r="1.12"/><circle cx="972" cy="85" opacity=".5" r="1.8"/><circle cx="716" cy="368" opacity=".3" r="1.12"/><circle cx="678" cy="651" opacity=".1" r="1.12"/><circle cx="858" cy="934" opacity=".6" r="1.12"/><circle cx="1256" cy="193" opacity=".4" r="2.4"/><circle cx="353" cy="476" opacity=".2" r="1.8"/><circle cx="1187" cy="759" opacity=".7" r="1.12"/><circle cx="720" cy="18" opacity=".5" r="1.12"/><circle cx="471" cy="301" opacity=".3" r="1.12"/><circle cx="440" cy="584" opacity=".1" r="1.12"/><circle cx="627" cy="867" opacity=".6" r="1.8"/><circle cx="1032" cy="126" opacity=".4" r="1.12"/><circle cx="136" cy="409" opacity=".2" r="1.12"/><circle cx="977" cy="692" opacity=".7" r="1.12"/><circle cx="517" cy="975" opacity=".5" r="1.12"/><circle cx="275" cy="234" opacity=".3" r="2.4"/><circle cx="251" cy="517" opacity=".1" r="1.12"/><circle cx="445" cy="800" opacity=".6" r="1.12"/><circle cx="857" cy="59" opacity=".4" r="1.12"/><circle cx="1487" cy="342" opacity=".2" r="1.12"/><circle cx="816" cy="625" opacity=".7" r="1.8"/><circle cx="363" cy="908" opacity=".5" r="1.12"/><circle cx="128" cy="167" opacity=".3" r="1.12"/><circle cx="111" cy="450" opacity=".1" r="1.12"/><circle cx="312" cy="733" opacity=".6" r="1.12"/><circle cx="731" cy="1016" opacity=".4" r="1.8"/><circle cx="1368" cy="275" opacity=".2" r="2.4"/><circle cx="704" cy="558" opacity=".7" r="1.12"/><circle cx="258" cy="841" opacity=".5" r="1.12"/><circle cx="30" cy="100" opacity=".3" r="1.12"/><circle cx="20" cy="383" opacity=".1" r="1.8"/><circle cx="228" cy="666" opacity=".6" r="1.12"/><circle cx="654" cy="949" opacity=".4" r="1.12"/><circle cx="1298" cy="208" opacity=".2" r="1.12"/><circle cx="641" cy="491" opacity=".7" r="1.12"/><circle cx="202" cy="774" opacity=".5" r="1.8"/><circle cx="1500" cy="33" opacity=".3" r="1.12"/><circle cx="1497" cy="316" opacity=".1" r="2.4"/><circle cx="193" cy="599" opacity=".6" r="1.12"/><circle cx="626" cy="882" opacity=".4" r="1.12"/><circle cx="1277" cy="141" opacity=".2" r="1.8"/><circle cx="627" cy="424" opacity=".7" r="1.12"/><circle cx="195" cy="707" opacity=".5" r="1.12"/><circle cx="1500" cy="990" opacity=".3" r="1.12"/><circle cx="1504" cy="249" opacity=".1" r="1.12"/><circle cx="207" cy="532" opacity=".6" r="1.8"/><circle cx="647" cy="815" opacity=".4" r="1.12"/><circle cx="1305" cy="74" opacity=".2" r="1.12"/><circle cx="662" cy="357" opacity=".7" r="2.4"/><circle cx="237" cy="640" opacity=".5" r="1.12"/><circle cx="30" cy="923" opacity=".3" r="1.8"/><circle cx="41" cy="182" opacity=".1" r="1.12"/><circle cx="270" cy="465" opacity=".6" r="1.12"/><circle cx="717" cy="748" opacity=".4" r="1.12"/><circle cx="1382" cy="7" opacity=".2" r="1.12"/><circle cx="746" cy="290" opacity=".7" r="1.8"/><circle cx="328" cy="573" opacity=".5" r="1.12"/><circle cx="128" cy="856" opacity=".3" r="1.12"/><circle cx="146" cy="115" opacity=".1" r="1.12"/><circle cx="382" cy="398" opacity=".6" r="2.4"/><circle cx="836" cy="681" opacity=".4" r="1.8"/><circle cx="1508" cy="964" opacity=".2" r="1.12"/></g>
+ <g fill="none" stroke="#51feba" stroke-width="1">
+  <circle cx="850" cy="478" r="486" opacity=".26" stroke-dasharray="2 13"/>
+  <circle cx="850" cy="478" r="510" opacity=".13" stroke-dasharray="560 160 200 100 40 190"/>
+  <path d="M12 817Q148 815 359 764T705 717M1070 704Q1301 590 1515 588" opacity=".2"/>
+  <path d="M66 857Q199 841 396 770T683 696M1110 715Q1301 610 1524 637" opacity=".12"/>
+ </g>
+</svg>
+    </div>
+    <button type="button" id="motion-control" aria-pressed="false" aria-label="Animações" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8Z"/></svg></button>
+  </div>
+</section>
+<section class="strip" aria-label="Resultados em números">
+  <div class="wrap metrics">
+    <div class="metric"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5.3-10 5.2L2 7.3zM2 12l10 5.2L22 12M2 16.8 12 22l10-5.2"/></svg><div><strong>327.680</strong><span>comparações de conformidade · Ouroboros</span></div></div>
+    <div class="metric"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="15" width="6" height="6" rx="1"/><path d="M11 6h5a3 3 0 1 1 0 6H8a3 3 0 1 0 0 6h5"/></svg><div><strong>65.552</strong><span>pares de funções · Hidra 003</span></div></div>
+    <div class="metric"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 5.3 12 2l8.2 3.3v6c0 5-4.7 8.8-8.2 10.7-3.5-1.9-8.2-5.7-8.2-10.7z"/><path d="m8 12 2.7 2.6 5.3-5.4"/></svg><div><strong>1.048.640</strong><span>verificações da inversa</span></div></div>
+    <div class="metric"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="4.2" ry="11" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="4.2" ry="11" transform="rotate(-45 12 12)"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg><div><strong>2</strong><span>cálculos de pureza concordantes</span></div></div>
+  </div>
+</section>
 <section id="ouroboros" class="section"><div class="wrap">
 <div class="section-header"><div><div class="eyebrow">Fundamento clássico</div><h2>Ouroboros / Fase II</h2></div><p>Rede Feistel sintética de 16 bits. A conformidade reproduziu o oráculo congelado em cinco chaves. Os ensaios com oito chaves e controles comparam 8, 9 e 12 rodadas.</p></div>
 <div class="grid"><article class="panel"><h3>Excesso diferencial observado</h3><p>Máximo de pares ordenados por configuração. Selecione o recorte.</p><div class="tabs" role="group" aria-label="Diferença de entrada"><button type="button" aria-pressed="true" data-diff="one">1 bit</button><button type="button" aria-pressed="false" data-diff="two">2 bits</button></div>
 <div id="diff-chart" aria-live="polite"><div class="bar-row"><span class="bar-label">8 rodadas</span><div class="track"><div class="fill warn" id="bar0"></div><div class="marker" id="mark0"></div></div><span id="value0" class="bar-value">54</span></div><div class="bar-row"><span class="bar-label">9 rodadas</span><div class="track"><div class="fill" id="bar1"></div><div class="marker" id="mark1"></div></div><span id="value1" class="bar-value">16</span></div><div class="bar-row"><span class="bar-label">12 rodadas</span><div class="track"><div class="fill" id="bar2"></div><div class="marker" id="mark2"></div></div><span id="value2" class="bar-value">14</span></div><div class="bar-row"><span class="bar-label">Controles</span><div class="track"><div class="fill" id="bar3"></div><div class="marker" id="mark3"></div></div><span id="value3" class="bar-value">16</span></div><div id="diff-caption" class="caption">Marca dourada: limiar ajustado de 20 pares ordenados.</div></div>
 <noscript><p>1 bit: 54, 16, 14, 16 (limiar 20). 2 bits: 28, 16, 16, 18 (limiar 22).</p></noscript><div class="notice"><strong>Resultado:</strong> nove rodadas foi a menor configuração testada abaixo dos dois limiares em todas as chaves. Não estabelece segurança nem equivalência a doze.</div></article>
-<article class="panel"><h3>Correção, comportamento linear e custo</h3><p>Campanhas locais de 27/11/2026, com fonte e parâmetros registrados.</p><div class="table-wrap"><table><thead><tr><th>Indicador</th><th>8</th><th>9</th><th>12</th><th>Limiar</th></tr></thead><tbody><tr><td>Walsh · 1 bit</td><td>900</td><td>856</td><td>916</td><td>1.232</td></tr><tr><td>Walsh · até 2 bits</td><td>1.188</td><td>1.220</td><td>1.188</td><td>1.436</td></tr><tr><td>Tempo por bloco</td><td>611 ns</td><td>—</td><td>847 ns</td><td>—</td></tr></tbody></table></div><p>O salto de oito para doze rodadas custou aproximadamente 39% no benchmark histórico com tabelas preparadas. Nove rodadas não foi medido nesse benchmark. O custo depende da máquina e da implementação.</p><p><a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/README.md">Acervo da Fase II</a> · <a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/RESULTADOS.md">Conformidade</a> · <a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/VARIANTE.md">Benchmark</a></p></article></div>
+<article class="panel"><h3>Correção, comportamento linear e custo</h3><p>Campanhas locais de 27/11/2026, com fonte e parâmetros registrados.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Indicadores em cada rodada"><table><thead><tr><th>Indicador</th><th>8</th><th>9</th><th>12</th><th>Limiar</th></tr></thead><tbody><tr><td>Walsh · 1 bit</td><td>900</td><td>856</td><td>916</td><td>1.232</td></tr><tr><td>Walsh · até 2 bits</td><td>1.188</td><td>1.220</td><td>1.188</td><td>1.436</td></tr><tr><td>Tempo por bloco</td><td>611 ns</td><td>—</td><td>847 ns</td><td>—</td></tr></tbody></table></div><p>O salto de oito para doze rodadas custou aproximadamente 39% no benchmark histórico com tabelas preparadas. Nove rodadas não foi medido nesse benchmark. O custo depende da máquina e da implementação.</p><p><a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/README.md">Acervo da Fase II</a> · <a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/RESULTADOS.md">Conformidade</a> · <a href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/VARIANTE.md">Benchmark</a></p></article></div>
 </div></section>
 <section id="hidra" class="section"><div class="wrap"><div class="section-header"><div><div class="eyebrow">Resultado novo · HIDRA-003</div><h2>Além da permutação.</h2></div><p>O levantamento canônico das rodadas é unitário. Para uma entrada específica, duas rodadas revelam uma relação exata entre pureza marginal e translações das fibras.</p></div>
 <div class="grid"><article class="panel"><h3>Transições de pureza</h3><p>Todos os pares ordenados de funções, sem amostragem.</p><div class="tabs" role="group" aria-label="Dimensão do ensaio"><button type="button" aria-pressed="false" data-dim="one">2 qubits</button><button type="button" aria-pressed="true" data-dim="two">4 qubits</button></div><div aria-live="polite"><div id="pair-count" class="big">65.536</div><div class="caption">pares ordenados examinados nesta dimensão</div><div class="split" role="img" id="purity-bar" aria-label="78,81% pureza aumentada; 21,19% igual"><div class="higher" id="inc-seg" style="width:78.81%"></div><div class="equal" id="equal-seg" style="width:21.19%"></div></div><div class="legend"><span><i class="dot"></i><span id="inc-text">51.648 aumentaram (78,81%)</span></span><span><i class="dot eq"></i><span id="eq-text">13.888 iguais (21,19%)</span></span><span><i class="dot no"></i>0 diminuíram</span></div><p><strong id="prod-count">4.704</strong> cadeias passaram de estado emaranhado a produto. <span id="inverse-count">1.048.576</span> verificações de inversa na base.</p></div><noscript><p>2 qubits: 16 pares; 4 aumentaram, 12 iguais, 4 desembaraçaram.</p></noscript></article>
@@ -79,19 +505,27 @@ body{background:linear-gradient(180deg,#040c0c,#081510 70%,#040c0c)}
 </div></div></section>
 <section id="evidencias" class="section"><div class="wrap"><div class="section-header"><div><div class="eyebrow">Acervo rastreável</div><h2>Não acredite. Reproduza.</h2></div><p>Cada resultado aqui aponta para uma revisão fixa do GitHub. As fontes históricas do Workshop e do Ouroboros permanecem preservadas.</p></div>
 <div class="source-grid">
-<a class="source" href="https://github.com/kingmaker-lab/The-Workshop./blob/2ae931439cfa83deec6c3260e2a23465524351ab/research/cryptography/hidra/PAPER.md"><strong>Nota Hidra 0.1</strong><span>Propriedades de uma rodada</span><b>Paper</b></a>
-<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/README.md"><strong>Ouroboros Fase II</strong><span>Difusão, conformidade, controles</span><b>Acervo</b></a>
-<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/README.md"><strong>HIDRA-003</strong><span>Prova e protocolo de reprodução</span><b>Relatório</b></a>
-<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/results.json"><strong>Dados agregados</strong><span>Todas as transições de pureza</span><b>JSON</b></a>
-<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/verify.py"><strong>Verificador Python</strong><span>Enumeração, norma e inversa</span><b>Código</b></a>
-<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/crosscheck.mjs"><strong>Auditor por outra marginal</strong><span>Cálculo pelo outro registrador</span><b>Node.js</b></a>
-</div><div class="panel" style="margin-top:22px"><h3>Reproduza no seu ambiente</h3><p>No checkout da revisão acima, em <code>pesquisa/hidra/exp-003</code>:</p><pre>python3 -B verify.py &gt; replay.json
+<a class="source" href="https://github.com/kingmaker-lab/The-Workshop./blob/2ae931439cfa83deec6c3260e2a23465524351ab/research/cryptography/hidra/PAPER.md"><strong>Nota Hidra 0.1</strong><span>Propriedades de uma rodada</span><b>Paper</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/c9a3117e486ba8dee7f41e289f642f5d3a6ed9aa/ouroboros/phase2/README.md"><strong>Ouroboros Fase II</strong><span>Difusão, conformidade, controles</span><b>Acervo</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/README.md"><strong>HIDRA-003</strong><span>Prova e protocolo de reprodução</span><b>Relatório</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/results.json"><strong>Dados agregados</strong><span>Todas as transições de pureza</span><b>JSON</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/verify.py"><strong>Verificador Python</strong><span>Enumeração, norma e inversa</span><b>Código</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+<a class="source" href="https://github.com/kingmaker-lab/Projeto-Limiar/blob/69c38b5bb1c32eca31983569d5f5bbe32084ca5f/pesquisa/hidra/exp-003/crosscheck.mjs"><strong>Auditor por outra marginal</strong><span>Cálculo pelo outro registrador</span><b>Node.js</b><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+</div><div class="panel" style="margin-top:22px"><h3>Reproduza no seu ambiente</h3><p>No checkout da revisão acima, em <code>pesquisa/hidra/exp-003</code>:</p><pre tabindex="0">python3 -B verify.py &gt; replay.json
 cmp results.json replay.json
 node crosscheck.mjs
 sha256sum -c SHA256SUMS</pre><p>Sem dependências externas além de Python e Node. Validação numérica realizada em Linux cloud, não em computador quântico nem no N4020.</p></div>
 <div class="notice"><strong>Estado atual:</strong> laboratório matemático. Ouroboros W16/K32 utiliza bloco e chave demonstrativos; não serve para proteger dados reais. As medições não são evidência de segurança pós-quântica. Para uso real, use primitivas autenticadas estabelecidas enquanto a pesquisa avança.</div>
 </div></section>
-</main><footer class="wrap foot"><span>HIDRA · Projeto Limiar · The Workshop</span><span>Acervo de pesquisa · Revisão 69c38b5b · 01/01/2027</span></footer>
+</main>
+<footer class="wrap foot">
+  <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48" fill="#50fbb5" aria-hidden="true" focusable="false">
+  <path d="M25.8 0 36 10.7 32 20l-3.5-7.2v17L26 34l-2.5-4.2V12.7L20 20l-4-9.3z"/>
+  <path d="M0 8.5 13 13l7 13.4v8L9.5 16.9 8 19l2.4 4.4-7-3.2zM5 25l8.5 4.7 12.4 11.5 12.6-11.5L47 25l-4.4 9L26 48 9.4 34zM52 8.5 39 13l-7 13.4v8l10.5-17.5L44 19l-2.4 4.4 7-3.2z"/>
+</svg> HIDRA · Projeto Limiar · The Workshop</span>
+  <span>Acervo de pesquisa · Revisão 69c38b5b · 01/01/2027</span>
+  <a href="#top">Voltar ao início <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
+</footer>
 <script>
 'use strict';
 const diff={one:{values:[54,16,14,16],limit:20,max:60},two:{values:[28,16,16,18],limit:22,max:32}};
@@ -103,12 +537,85 @@ function drawDim(key){const d=dims[key],a=100*d.inc/d.pairs,b=100*d.eq/d.pairs;e
 document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click',()=>drawDiff(b.dataset.diff)));
 document.querySelectorAll('[data-dim]').forEach(b=>b.addEventListener('click',()=>drawDim(b.dataset.dim)));
 drawDiff('one');drawDim('two');
+
+// Movimento decorativo só enquanto a abertura estiver visível.
 const motion=el('motion-control'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let allowed=!reduce.matches, visible=true;
-function syncMotion(){const active=allowed&&!reduce.matches&&visible&&!document.hidden;document.body.classList.toggle('motion-on',active);document.body.classList.toggle('motion-off',!active);motion.setAttribute('aria-pressed',String(allowed&&!reduce.matches));motion.textContent=reduce.matches?'Movimento reduzido pelo sistema':allowed?'Movimento: ativo':'Movimento: pausado';motion.disabled=reduce.matches;}
-motion.hidden=false;motion.addEventListener('click',()=>{allowed=!allowed;syncMotion()});
-reduce.addEventListener('change',syncMotion);document.addEventListener('visibilitychange',syncMotion);
-if('IntersectionObserver' in window){new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncMotion()},{threshold:.05}).observe(document.querySelector('.visual'));}
+const hero=document.querySelector('.hero'), stars=document.querySelector('.stars');
+let allowed=true, visible=true, running=false;
+function syncMotion(){
+  const enabled=allowed&&!reduce.matches;
+  running=enabled&&visible&&!document.hidden;
+  document.body.classList.toggle('motion-on',running);
+  document.body.classList.toggle('motion-off',!running);
+  document.body.classList.toggle('paused',!allowed);
+  motion.setAttribute('aria-pressed',String(enabled));
+  motion.title=enabled?'Pausar animações':'Ativar animações';
+  motion.hidden=motion.disabled=reduce.matches;
+}
+motion.addEventListener('click',()=>{allowed=!allowed;syncMotion()});
+reduce.addEventListener('change',syncMotion);
+document.addEventListener('visibilitychange',syncMotion);
+if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncMotion()}).observe(hero);
+}
 syncMotion();
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+  let frame=0,x=0,y=0;
+  function move(){
+    frame=0;
+    if(!running)return;
+    stars.style.setProperty('--x',x+'px');
+    stars.style.setProperty('--y',y+'px');
+  }
+  hero.addEventListener('pointermove',e=>{
+    if(!running)return;
+    x=(e.clientX/window.innerWidth-.5)*32;
+    y=(e.clientY/window.innerHeight-.5)*22;
+    if(!frame)frame=requestAnimationFrame(move);
+  },{passive:true});
+  hero.addEventListener('pointerleave',()=>{x=y=0;if(!frame)frame=requestAnimationFrame(move)});
+}
+
+// Menu compacto e localização da seção atual.
+const menu=el('menu'), links=el('links'), progress=el('progress');
+const anchors=Array.from(links.querySelectorAll('a'));
+const sections=anchors.map(a=>el(a.hash.slice(1)));
+menu.hidden=false;
+function setMenu(open){menu.setAttribute('aria-expanded',String(open))}
+function closeOutside(e){
+  if(!menu.contains(e.target)&&!links.contains(e.target))setMenu(false);
+}
+menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
+links.addEventListener('click',()=>setMenu(false));
+document.addEventListener('pointerdown',closeOutside);
+document.addEventListener('focusin',closeOutside);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
+    setMenu(false);menu.focus();
+  }
+});
+matchMedia('(max-width:760px)').addEventListener('change',()=>setMenu(false));
+let current=-1,pending=false;
+function locate(){
+  pending=false;
+  const max=document.documentElement.scrollHeight-window.innerHeight;
+  const amount=Math.max(0,Math.min(1,window.scrollY/Math.max(max,1)));
+  const line=Math.min(210,Math.max(92,window.innerHeight*.3));
+  let active=0;
+  for(let i=1;i<sections.length;i++){
+    if(sections[i].getBoundingClientRect().top<=line)active=i;
+  }
+  if(amount>.999)active=sections.length-1;
+  if(current!==active){
+    anchors.forEach((a,i)=>i===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+    current=active;
+  }
+  progress.style.transform='scaleX('+amount+')';
+}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(locate)}}
+window.addEventListener('scroll',schedule,{passive:true});
+window.addEventListener('resize',schedule);
+window.addEventListener('pageshow',schedule);
+locate();
 </script>
 </body></html>
